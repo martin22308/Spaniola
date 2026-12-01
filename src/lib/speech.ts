@@ -26,13 +26,29 @@ export type TtsBackendStatus = {
 
 const TTS_CACHE = "martinto-tts-audio-v1";
 const ENGINE_PREF_KEY = "martinto:tts-engine:v1";
+const SILENT_WAV_DATA_URI =
+  "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 let unlocked = false;
 let keepAliveTimer: number | null = null;
 let sequenceToken = 0;
-let activeAudio: HTMLAudioElement | null = null;
+let sharedAudio: HTMLAudioElement | null = null;
 let activeAudioUrl: string | null = null;
 let cachedBackendStatus: TtsBackendStatus | null = null;
 let statusPromise: Promise<TtsBackendStatus> | null = null;
+
+if (typeof window !== "undefined") {
+  if ("speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.addEventListener?.("voiceschanged", () => {
+        window.speechSynthesis.getVoices();
+      });
+    } catch {
+      // Ignore synthesis warm-up failures
+    }
+  }
+  void fetchTtsStatus();
+}
 
 const MALE_VOICE_HINTS = [
   "pablo", "tomas", "tomás", "mateo", "diego", "alvaro", "álvaro", "raul", "raúl",
@@ -96,15 +112,46 @@ function clearKeepAlive() {
   }
 }
 
+function getSharedAudio(): HTMLAudioElement | null {
+  if (typeof window === "undefined") return null;
+  if (!sharedAudio) {
+    sharedAudio = new Audio();
+  }
+  return sharedAudio;
+}
+
+function primeSharedAudio(): void {
+  const audio = getSharedAudio();
+  if (!audio || unlocked) return;
+  try {
+    audio.src = SILENT_WAV_DATA_URI;
+    audio.volume = 0;
+    const p = audio.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        audio.pause();
+        audio.volume = 1;
+        unlocked = true;
+      }).catch(() => {
+        audio.volume = 1;
+      });
+    }
+  } catch {
+    audio.volume = 1;
+  }
+}
+
 function stopHtmlAudio() {
-  if (activeAudio) {
+  if (sharedAudio) {
     try {
-      activeAudio.pause();
-      activeAudio.src = "";
+      sharedAudio.onended = null;
+      sharedAudio.onerror = null;
+      sharedAudio.pause();
+      sharedAudio.removeAttribute("src");
+      sharedAudio.load();
     } catch {
       // Ignore cleanup error
     }
-    activeAudio = null;
   }
   if (activeAudioUrl) {
     try {
@@ -158,10 +205,12 @@ async function playAudioBlob(
 ): Promise<boolean> {
   if (token !== sequenceToken || typeof window === "undefined") return false;
   stopHtmlAudio();
+  const audio = getSharedAudio();
+  if (!audio) return false;
   const url = URL.createObjectURL(blob);
-  const audio = new Audio(url);
+  audio.volume = 1;
+  audio.src = url;
   audio.playbackRate = Math.min(1.35, Math.max(0.7, rate));
-  activeAudio = audio;
   activeAudioUrl = url;
 
   return new Promise<boolean>((resolve) => {
@@ -189,10 +238,11 @@ async function tryPlayNeuralTts(
   token: number,
   onEnd?: () => void,
   onError?: () => void,
+  allowCloudFallback = false,
 ): Promise<boolean> {
   if (typeof window === "undefined") return false;
   const preferredEngine = getPreferredTtsEngine();
-  if (preferredEngine === "device") return false;
+  if (preferredEngine === "device" && !allowCloudFallback) return false;
 
   const key = neuralCacheKey(preferredEngine, gender, text);
 
@@ -213,17 +263,14 @@ async function tryPlayNeuralTts(
     }
   }
 
-  // 2. Online neural generation via /api/tts when configured
+  // 2. Online neural generation via /api/tts when configured (or cloud fallback when device has no voice)
   const status = await fetchTtsStatus();
-  if (gender === "boy" && status.activeProvider === "cloud-neural" && preferredEngine === "auto") {
-    return false; // Use device male voice instead of cloud female voice
-  }
   const engineReady =
     preferredEngine === "elevenlabs"
       ? status.providers.elevenlabs.configured
       : preferredEngine === "orpheus"
         ? status.providers.orpheus.configured
-        : status.configured;
+        : status.configured || (allowCloudFallback && gender === "girl");
   if (!engineReady || !navigator.onLine || token !== sequenceToken) return false;
 
   try {
@@ -254,16 +301,16 @@ async function tryPlayNeuralTts(
 }
 
 export function unlockSpeech(): void {
-  if (unlocked || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  try {
-    const synth = window.speechSynthesis;
-    const u = new SpeechSynthesisUtterance(" ");
-    u.volume = 0;
-    u.rate = 2;
-    synth.speak(u);
-    unlocked = true;
-  } catch {
-    // Ignore restricted audio state
+  if (typeof window === "undefined") return;
+  primeSharedAudio();
+  if ("speechSynthesis" in window) {
+    try {
+      const synth = window.speechSynthesis;
+      synth.getVoices();
+      if (synth.paused) synth.resume();
+    } catch {
+      // Ignore restricted audio state
+    }
   }
 }
 
@@ -393,7 +440,10 @@ export function stopSpeaking(): void {
   stopHtmlAudio();
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     try {
-      window.speechSynthesis.cancel();
+      const synth = window.speechSynthesis;
+      if (synth.speaking || synth.pending) {
+        synth.cancel();
+      }
     } catch {
       // Ignore synthesis cancel failures
     }
@@ -430,6 +480,7 @@ function speakViaWebSpeech(
     gender: CharacterId;
     onEnd?: () => void;
     onError?: () => void;
+    onSynthesisUnavailable?: () => void;
   },
   wasActive: boolean,
 ): boolean {
@@ -438,7 +489,6 @@ function speakViaWebSpeech(
     return false;
   }
   const synth = window.speechSynthesis;
-  const pitch = options.gender === "boy" ? 0.93 : 1.07;
   const chunks = chunkSpeechText(text);
 
   const speakChunk = (idx: number) => {
@@ -462,17 +512,22 @@ function speakViaWebSpeech(
     const isActuallyMale = isMaleVoice(voice);
     const computedPitch =
       options.gender === "boy"
-        ? (isActuallyMale ? 0.9 : 0.72)
-        : (isActuallyFemale ? 1.15 : 1.38);
+        ? (isActuallyMale ? 0.92 : 0.85)
+        : (isActuallyFemale ? 1.08 : 1.16);
     utterance.pitch = options.lang.startsWith("es") ? computedPitch : 1.0;
 
     let done = false;
-    const finishChunk = (isErr = false) => {
+    const finishChunk = (errCode?: string) => {
       if (done || token !== sequenceToken) return;
       done = true;
       window.clearTimeout(watchdog);
-      if (isErr) {
+      if (errCode) {
         clearKeepAlive();
+        if (errCode === "interrupted" || errCode === "canceled") return;
+        if (options.onSynthesisUnavailable) {
+          options.onSynthesisUnavailable();
+          return;
+        }
         options.onError?.();
         return;
       }
@@ -485,10 +540,10 @@ function speakViaWebSpeech(
     };
 
     const estimatedMs = Math.min(20000, Math.max(3000, Math.round((chunkText.length * 95) / (utterance.rate || 1)) + 1600));
-    const watchdog = window.setTimeout(() => finishChunk(false), estimatedMs);
+    const watchdog = window.setTimeout(() => finishChunk(), estimatedMs);
 
-    utterance.onend = () => finishChunk(false);
-    utterance.onerror = () => finishChunk(true);
+    utterance.onend = () => finishChunk();
+    utterance.onerror = (event) => finishChunk((event as SpeechSynthesisErrorEvent | undefined)?.error || "synthesis-failed");
 
     if (idx === 0) {
       keepAliveTimer = window.setInterval(() => {
@@ -501,11 +556,16 @@ function speakViaWebSpeech(
       }, 4500);
     }
 
-    synth.speak(utterance);
+    try {
+      if (synth.paused) synth.resume();
+      synth.speak(utterance);
+    } catch {
+      finishChunk("synthesis-failed");
+    }
   };
 
   if (wasActive) {
-    window.setTimeout(() => speakChunk(0), 95);
+    window.setTimeout(() => speakChunk(0), 80);
   } else {
     speakChunk(0);
   }
@@ -535,9 +595,18 @@ export function speakText(
   const wasActive = synthSupported && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
 
   stopSpeaking();
+  primeSharedAudio();
   const token = ++sequenceToken;
 
-  if (targetLang.startsWith("es")) {
+  const preferredEngine = getPreferredTtsEngine();
+  const hasDedicatedNeural =
+    preferredEngine === "orpheus"
+      ? Boolean(cachedBackendStatus?.providers.orpheus.configured)
+      : preferredEngine === "elevenlabs"
+        ? Boolean(cachedBackendStatus?.providers.elevenlabs.configured)
+        : Boolean(cachedBackendStatus?.configured);
+
+  if (targetLang.startsWith("es") && hasDedicatedNeural) {
     void tryPlayNeuralTts(text, gender, rate, token, options.onEnd, options.onError).then((playedNeural) => {
       if (!playedNeural && token === sequenceToken) {
         speakViaWebSpeech(
@@ -551,10 +620,45 @@ export function speakText(
     return true;
   }
 
+  const voices = synthSupported ? listVoices() : [];
+  const matchedVoice = synthSupported ? pickVoiceForLang(targetLang, preferRioplatense, gender) : null;
+  const definitelyMissingVoice = !synthSupported || (voices.length > 0 && !matchedVoice);
+
+  if (targetLang.startsWith("es") && definitelyMissingVoice && preferredEngine !== "device") {
+    void tryPlayNeuralTts(text, gender, rate, token, options.onEnd, options.onError, true).then((playedNeural) => {
+      if (!playedNeural && token === sequenceToken && synthSupported) {
+        speakViaWebSpeech(
+          text,
+          token,
+          { lang: targetLang, rate, preferRioplatense, gender, onEnd: options.onEnd, onError: options.onError },
+          false,
+        );
+      } else if (!playedNeural && token === sequenceToken) {
+        options.onError?.();
+      }
+    });
+    return true;
+  }
+
   return speakViaWebSpeech(
     text,
     token,
-    { lang: targetLang, rate, preferRioplatense, gender, onEnd: options.onEnd, onError: options.onError },
+    {
+      lang: targetLang,
+      rate,
+      preferRioplatense,
+      gender,
+      onEnd: options.onEnd,
+      onError: options.onError,
+      onSynthesisUnavailable:
+        targetLang.startsWith("es") && preferredEngine !== "device"
+          ? () => {
+              void tryPlayNeuralTts(text, gender, rate, token, options.onEnd, options.onError, true).then((ok) => {
+                if (!ok && token === sequenceToken) options.onError?.();
+              });
+            }
+          : undefined,
+    },
     wasActive,
   );
 }

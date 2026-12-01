@@ -12,8 +12,8 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const cfg = detectUnifiedTtsConfig();
   return Response.json({
-    configured: true,
-    activeProvider: cfg.activeProvider !== "none" ? cfg.activeProvider : "cloud-neural",
+    configured: cfg.configured,
+    activeProvider: cfg.activeProvider,
     providers: {
       orpheus: {
         configured: cfg.orpheus.configured,
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     // Cloud-neural fallback (Google Translate TTS is strictly female Spanish; for boy, let device male voice handle it)
     if (gender === "girl") {
       try {
-        const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=es&client=tw-ob&q=${encodeURIComponent(input.slice(0, 300))}`;
+        const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=es&client=tw-ob&q=${encodeURIComponent(input.slice(0, 180))}`;
         const gRes = await fetch(googleTtsUrl, {
           headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
           signal: AbortSignal.timeout(10000),
