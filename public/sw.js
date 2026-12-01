@@ -1,4 +1,4 @@
-const CACHE = "martinto-v19";
+const CACHE = "martinto-v20";
 const SHELL = [
   "/",
   "/logo.jpg",

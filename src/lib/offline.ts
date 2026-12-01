@@ -82,7 +82,12 @@ export async function flushOutbox(userId?: number): Promise<number> {
 
 export function registerServiceWorker() {
   if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
-    const register = () => { navigator.serviceWorker.register("/sw.js").catch(() => undefined); };
+    const register = () => {
+      navigator.serviceWorker
+        .register("/sw.js")
+        .then((reg) => reg.update().catch(() => undefined))
+        .catch(() => undefined);
+    };
     if (document.readyState === "complete") register();
     else window.addEventListener("load", register, { once: true });
   }

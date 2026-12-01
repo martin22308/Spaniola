@@ -80,7 +80,12 @@ export function AuthForm({ mode = "login" }: { mode?: "login" | "register" }) {
       typeof window !== "undefined" && "caches" in window
         ? Boolean(await window.caches.match("/app").catch(() => null))
         : false;
-    router.push(hasCachedApp ? "/app" : "/offline");
+    const target = hasCachedApp ? "/app" : "/offline";
+    if (typeof window !== "undefined") {
+      window.location.assign(target);
+      return;
+    }
+    router.push(target);
   }
 
   async function submit(e: React.FormEvent) {
@@ -97,6 +102,7 @@ export function AuthForm({ mode = "login" }: { mode?: "login" | "register" }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "login", email: form.email, password: form.password }),
+        signal: typeof AbortSignal !== "undefined" && "timeout" in AbortSignal ? AbortSignal.timeout(4000) : undefined,
       });
       if (res.status >= 500) {
         await completeOfflineLogin();
