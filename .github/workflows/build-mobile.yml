@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       server_url:
-        description: "Your deployed HTTPS app URL (e.g. https://martinto.vercel.app)"
+        description: "Your deployed HTTPS app URL (e.g. https://spaniola.vercel.app)"
         required: true
-        default: "https://martinto.app"
+        default: "https://spaniola.vercel.app"
   push:
     branches: [main]
     tags: ["v*"]
@@ -36,7 +36,7 @@ jobs:
           npx cap add android
           npx cap sync android
         env:
-          CAPACITOR_SERVER_URL: ${{ github.event.inputs.server_url || 'https://martinto.app' }}
+          CAPACITOR_SERVER_URL: ${{ github.event.inputs.server_url || 'https://spaniola.vercel.app' }}
 
       - name: Build Debug APK
         working-directory: android
@@ -73,7 +73,7 @@ jobs:
           npx cap add ios
           npx cap sync ios
         env:
-          CAPACITOR_SERVER_URL: ${{ github.event.inputs.server_url || 'https://martinto.app' }}
+          CAPACITOR_SERVER_URL: ${{ github.event.inputs.server_url || 'https://spaniola.vercel.app' }}
 
       - name: Build Unsigned iOS Archive & IPA
         working-directory: ios/App

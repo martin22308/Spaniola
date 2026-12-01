@@ -27,24 +27,24 @@ export default function HomePage() {
         <Link href="/login" className="btn btn-ghost btn-sm ms-auto md:ms-0">Sign in</Link>
       </header>
 
-      <main>
-        <section className="mx-auto max-w-6xl px-5 pt-12 md:pt-20 pb-16 grid md:grid-cols-2 gap-12 items-center">
-          <div className="pop">
+      <main className="overflow-x-clip">
+        <section className="mx-auto max-w-6xl px-4 sm:px-5 pt-10 md:pt-20 pb-14 grid md:grid-cols-2 gap-10 md:gap-12 items-center">
+          <div className="pop min-w-0">
             <span className="chip !bg-indigo-500/10 !text-[var(--brand)]">🇪🇸 Spanish · 🇸🇦 العربية · 🇬🇧 English</span>
-            <h1 className="mt-5 text-[clamp(2.7rem,6vw,4.6rem)] font-black leading-[1.03] tracking-tight">Spanish that<br /><span className="gradient-text">stays with you.</span></h1>
-            <p className="mt-5 text-lg muted max-w-lg leading-relaxed">A premium, offline-first learning path from your first «hola» to confident conversation — built for Arabic and English speakers.</p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            <h1 className="mt-5 text-[clamp(2rem,7vw,4.6rem)] font-black leading-[1.05] tracking-tight">Spanish that<br /><span className="gradient-text">stays with you.</span></h1>
+            <p className="mt-4 sm:mt-5 text-base sm:text-lg muted max-w-lg leading-relaxed">A premium, offline-first learning path from your first «hola» to confident conversation — built for Arabic and English speakers.</p>
+            <div className="mt-6 sm:mt-7 flex flex-wrap gap-3">
               <Link href="/login" className="btn btn-primary !px-7 !py-3">Sign in →</Link>
             </div>
           </div>
-          <div className="relative pop">
-            <div className="orbit-glow absolute -inset-6 bg-gradient-to-br from-indigo-400/25 to-orange-300/25 blur-3xl rounded-full" />
+          <div className="relative pop min-w-0">
+            <div className="orbit-glow absolute -inset-4 bg-gradient-to-br from-indigo-400/25 to-orange-300/25 blur-3xl rounded-full pointer-events-none" />
             <Tilt3D intensity={10} className="float-3d">
-              <div className="relative card p-6">
-                <div className="flex items-center justify-between mb-5"><div><div className="text-xs muted uppercase tracking-widest">Today&apos;s plan</div><div className="font-bold text-lg">A1 · First steps</div></div><span className="chip">🔥 12 day streak</span></div>
+              <div className="relative card p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-5"><div><div className="text-xs muted uppercase tracking-widest">Today&apos;s plan</div><div className="font-bold text-lg">A1 · First steps</div></div><span className="chip">🔥 12 day streak</span></div>
                 <div className="progress-track mb-6"><div className="progress-fill" style={{ width: "68%" }} /></div>
-                <div className="grid grid-cols-3 gap-3 mb-5">
-                  {[["4/6", "Lessons"], ["86%", "Accuracy"], ["28m", "Study"]].map(([v, k]) => <div key={k} className="soft rounded-2xl p-3 text-center"><div className="text-xl font-black">{v}</div><div className="text-[10px] muted uppercase">{k}</div></div>)}
+                <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-5">
+                  {[["4/6", "Lessons"], ["86%", "Accuracy"], ["28m", "Study"]].map(([v, k]) => <div key={k} className="soft rounded-2xl p-2.5 sm:p-3 text-center"><div className="text-lg sm:text-xl font-black">{v}</div><div className="text-[10px] muted uppercase">{k}</div></div>)}
                 </div>
                 <div className="rounded-2xl border border-[var(--border)] p-4">
                   <div className="text-xs muted mb-1">Palabra del día</div>

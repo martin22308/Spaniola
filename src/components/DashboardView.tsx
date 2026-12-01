@@ -73,9 +73,9 @@ export function DashboardView({ user, stats, activities, badges, nextLesson, rec
     </Tilt3D>
 
     <div className="grid lg:grid-cols-[1.25fr_.75fr] gap-4">
-      <section className="card p-5 md:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2"><Sparkles size={16} className="text-[var(--brand)]" /><h2 className="font-black">{pick("Today's mission", "مهام اليوم")}</h2><span className="chip">{plan.level} · {pick("Day", "يوم")} {plan.currentDay}/{plan.totalDays}</span></div>
+      <section className="card p-4 sm:p-5 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2 min-w-0"><Sparkles size={16} className="text-[var(--brand)] shrink-0" /><h2 className="font-black">{pick("Today's mission", "مهام اليوم")}</h2><span className="chip">{plan.level} · {pick("Day", "يوم")} {plan.currentDay}/{plan.totalDays}</span></div>
           <Link href="/app/plan" className="text-xs font-bold text-[var(--brand)] hover:underline">{pick("Open 150-day plan", "افتح خطة ١٥٠ يومًا")} →</Link>
         </div>
         <div className="progress-track mt-4"><div className="progress-fill" style={{ width: `${plan.percent}%` }} /></div>
@@ -90,7 +90,7 @@ export function DashboardView({ user, stats, activities, badges, nextLesson, rec
       </section>
 
       <Tilt3D intensity={6}>
-        <Link href={`/app/speak/${speaking.todayId}`} className="card p-5 md:p-6 h-full flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-[#0f5132] to-[#1a8f5c] text-white border-0 shadow-[0_6px_0_#093923,0_20px_44px_-16px_rgba(16,120,76,.65)]">
+        <Link href={`/app/speak/${speaking.todayId}`} className="card p-5 md:p-6 h-full flex flex-col justify-between relative overflow-hidden bg-[#0f5132] bg-gradient-to-br from-[#0f5132] to-[#1a8f5c] text-white border-0 shadow-[0_6px_0_#093923,0_20px_44px_-16px_rgba(16,120,76,.65)]">
           <div aria-hidden className="orbit-glow absolute h-40 w-40 rounded-full bg-emerald-300/25 blur-3xl -top-12 -end-10" />
           <div className="relative">
             <div className="flex items-center justify-between"><span className="text-[10px] font-black uppercase tracking-[.16em] text-emerald-100/80">{pick("DAILY SPEAKING · OFFLINE", "محادثة يومية · أوفلاين")}</span><span className="text-2xl float-3d">{speaking.todayIcon}</span></div>
@@ -107,43 +107,43 @@ export function DashboardView({ user, stats, activities, badges, nextLesson, rec
       </Tilt3D>
     </div>
 
-    <div className="grid lg:grid-cols-[1.65fr_1fr] gap-5">
-      <section className="relative overflow-hidden card p-6 md:p-8 text-white border-0 bg-gradient-to-br from-[#3730a3] via-[#4f46e5] to-[#7c3aed]">
+    <div className="grid lg:grid-cols-[1.65fr_1fr] gap-4 sm:gap-5">
+      <section className="relative overflow-hidden card p-5 sm:p-6 md:p-8 text-white border-0 bg-[#3730a3] bg-gradient-to-br from-[#3730a3] via-[#4f46e5] to-[#7c3aed]">
         <div className="absolute -top-16 -end-16 w-64 h-64 rounded-full bg-white/10 blur-2xl" />
         <div className="relative">
-          <div className="flex justify-between items-start"><span className="chip !bg-white/15 !text-white">📅 {pick("Daily plan", "الخطة اليومية")}</span><span className="text-xs font-bold">{stats.completed}/{stats.total} {pick("lessons", "دروس")}</span></div>
-          <h2 className="mt-5 text-2xl md:text-3xl font-black max-w-md">{pick("Small steps, real fluency.", "خطوات صغيرة، طلاقة حقيقية.")}</h2>
+          <div className="flex flex-wrap justify-between items-start gap-2"><span className="chip !bg-white/15 !text-white">📅 {pick("Daily plan", "الخطة اليومية")}</span><span className="text-xs font-bold">{stats.completed}/{stats.total} {pick("lessons", "دروس")}</span></div>
+          <h2 className="mt-4 sm:mt-5 text-2xl md:text-3xl font-black max-w-md">{pick("Small steps, real fluency.", "خطوات صغيرة، طلاقة حقيقية.")}</h2>
           <p className="mt-2 text-white/80 text-sm">{pick("Your next lesson builds on what you already know.", "درسك القادم يبني على ما تعرفه بالفعل.")}</p>
-          <div className="mt-5 bg-white/10 rounded-2xl p-4 backdrop-blur flex flex-wrap items-center gap-4 justify-between">
-            <div><div className="text-xs text-white/70">{nextLesson?.unitTitleEn ?? "A1 · First steps"}</div><div className="font-bold text-lg">{nextLesson ? pick(nextLesson.titleEn, nextLesson.titleAr) : pick("Course complete", "أكملت الدورة")}</div></div>
-            {nextLesson && <Link href={`/app/lesson/${nextLesson.id}`} className="btn btn-accent">{pick("Continue", "متابعة")} →</Link>}
+          <div className="mt-5 bg-white/10 rounded-2xl p-3.5 sm:p-4 backdrop-blur flex flex-wrap items-center gap-3 sm:gap-4 justify-between">
+            <div className="min-w-0 flex-1"><div className="text-xs text-white/70 truncate">{nextLesson?.unitTitleEn ?? "A1 · First steps"}</div><div className="font-bold text-base sm:text-lg">{nextLesson ? pick(nextLesson.titleEn, nextLesson.titleAr) : pick("Course complete", "أكملت الدورة")}</div></div>
+            {nextLesson && <Link href={`/app/lesson/${nextLesson.id}`} className="btn btn-accent shrink-0">{pick("Continue", "متابعة")} →</Link>}
           </div>
           <div className="mt-5 flex items-center gap-3"><div className="progress-track flex-1 !bg-white/20"><div className="progress-fill !bg-amber-300" style={{ width: `${pct}%` }} /></div><span className="text-sm font-bold">{pct}%</span></div>
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         {[
           ["⏱", stats.minutes, pick("minutes studied", "دقيقة دراسة")],
           ["📖", stats.words, pick("saved words", "كلمة محفوظة")],
           ["🔔", stats.due, pick("reviews due", "مراجعات مستحقة")],
           ["🎯", `${pct}%`, pick("course progress", "تقدّم الدورة")],
-        ].map(([icon, value, label]) => <div key={String(label)} className="card p-4"><div className="stat-icon soft mb-3">{icon}</div><div className="text-2xl font-black">{value}</div><div className="text-xs muted mt-0.5">{label}</div></div>)}
+        ].map(([icon, value, label]) => <div key={String(label)} className="card p-3.5 sm:p-4"><div className="stat-icon soft mb-2 sm:mb-3">{icon}</div><div className="text-xl sm:text-2xl font-black">{value}</div><div className="text-xs muted mt-0.5">{label}</div></div>)}
       </div>
     </div>
 
-    <div className="grid lg:grid-cols-[1.2fr_.8fr] gap-5">
-      <section className="card p-6">
-        <div className="flex items-center justify-between mb-5"><h2 className="font-black text-lg">{pick("Weekly activity", "النشاط الأسبوعي")}</h2><span className="chip">{pick("minutes / day", "دقائق / يوم")}</span></div>
-        <div className="flex items-end gap-2 h-36">
-          {week.map((d) => <div key={d.key} className="flex-1 flex flex-col items-center gap-2">
+    <div className="grid lg:grid-cols-[1.2fr_.8fr] gap-4 sm:gap-5">
+      <section className="card p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-5"><h2 className="font-black text-lg">{pick("Weekly activity", "النشاط الأسبوعي")}</h2><span className="chip">{pick("minutes / day", "دقائق / يوم")}</span></div>
+        <div className="flex items-end gap-1.5 sm:gap-2 h-36">
+          {week.map((d) => <div key={d.key} className="flex-1 min-w-0 flex flex-col items-center gap-2">
             <div className="w-full flex-1 flex items-end"><div className="w-full rounded-t-xl bg-gradient-to-t from-indigo-600 to-violet-400 transition-all" style={{ height: `${Math.max(5, (d.minutes / max) * 100)}%` }} title={`${d.minutes} min`} /></div>
-            <span className="text-[10px] muted font-semibold">{d.label}</span>
+            <span className="text-[10px] muted font-semibold truncate max-w-full">{d.label}</span>
           </div>)}
         </div>
       </section>
 
-      <section className="card p-6 relative overflow-hidden">
+      <section className="card p-4 sm:p-6 relative overflow-hidden">
         <div className="absolute -bottom-10 -end-8 text-[9rem] opacity-[.06]">✦</div>
         <div className="flex items-center justify-between"><h2 className="font-black text-lg">{pick("Word of the day", "كلمة اليوم")}</h2><span className="chip">ES</span></div>
         <div className="mt-4 text-3xl font-black" dir="ltr">{word.es}</div>
@@ -170,8 +170,8 @@ export function DashboardView({ user, stats, activities, badges, nextLesson, rec
       </section>
 
       <div className="space-y-5">
-        <Link href="/app/vocabulary" className="block card p-5 hover:border-[var(--brand)] transition">
-          <div className="flex items-center gap-3"><span className="stat-icon bg-orange-500/10 text-xl">🔔</span><div><div className="font-bold">{pick("Vocabulary review", "مراجعة المفردات")}</div><div className="text-xs muted">{stats.due} {pick("cards ready for you", "بطاقة جاهزة لك")}</div></div><span className="ms-auto text-xl">→</span></div>
+        <Link href="/app/vocabulary" className="block card p-4 sm:p-5 hover:border-[var(--brand)] transition">
+          <div className="flex items-center gap-3"><span className="stat-icon bg-orange-500/10 text-xl shrink-0">🔔</span><div className="min-w-0 flex-1"><div className="font-bold">{pick("Vocabulary review", "مراجعة المفردات")}</div><div className="text-xs muted">{stats.due} {pick("cards ready for you", "بطاقة جاهزة لك")}</div></div><span className="ms-auto text-xl shrink-0">→</span></div>
         </Link>
         <section className="card p-5">
           <h2 className="font-black mb-4">{pick("Achievements", "الإنجازات")}</h2>

@@ -379,11 +379,11 @@ export function LessonPlayer({ lesson: initialLesson }: { lesson?: Lesson }) {
 
   return <div className="max-w-3xl mx-auto space-y-5 pop">
     <div className="flex items-center gap-3">
-      <Link href={`/app/lesson/${lesson.id}`} onClick={(e) => { e.preventDefault(); setPhase("intro"); }} className="btn btn-ghost btn-sm">←</Link>
-      <div className="flex-1"><div className="flex justify-between text-xs font-bold mb-1"><span>{pick(lesson.titleEn, lesson.titleAr)}</span><span>{index + 1} / {exercises.length}</span></div><div className="progress-track"><div className="progress-fill" style={{ width: `${((index + (checked ? 1 : 0)) / exercises.length) * 100}%` }} /></div></div>
+      <Link href={`/app/lesson/${lesson.id}`} onClick={(e) => { e.preventDefault(); setPhase("intro"); }} className="btn btn-ghost btn-sm shrink-0">←</Link>
+      <div className="flex-1 min-w-0"><div className="flex justify-between gap-2 text-xs font-bold mb-1"><span className="truncate">{pick(lesson.titleEn, lesson.titleAr)}</span><span className="shrink-0">{index + 1} / {exercises.length}</span></div><div className="progress-track"><div className="progress-fill" style={{ width: `${((index + (checked ? 1 : 0)) / exercises.length) * 100}%` }} /></div></div>
     </div>
 
-    <div className={`card p-6 md:p-8 ${checked ? (right ? "border-emerald-500/60" : "border-rose-500/60") : ""}`}>
+    <div className={`card p-4 sm:p-6 md:p-8 ${checked ? (right ? "border-emerald-500/60" : "border-rose-500/60") : ""}`}>
       <div className="flex items-center justify-between mb-4"><span className="chip uppercase">{current.type}</span><span className="text-xs muted">{pick("Earn XP for every answer", "اكسب نقاطاً عن كل إجابة")}</span></div>
       <h2 className="text-xl md:text-2xl font-black leading-snug">{prompt}</h2>
 
@@ -396,10 +396,10 @@ export function LessonPlayer({ lesson: initialLesson }: { lesson?: Lesson }) {
 
       {(current.type === "blank" || current.type === "translate" || current.type === "correct") && <input key={current.id} autoFocus disabled={checked} value={Array.isArray(answer) ? "" : answer} onChange={(e) => setAnswer(e.target.value)} onKeyDown={(e) => e.key === "Enter" && check()} className="mt-5 !py-4 !text-lg" dir="ltr" placeholder={current.type === "translate" ? pick("Type the Spanish translation…", "اكتب الترجمة الإسبانية…") : pick("Type your answer…", "اكتب إجابتك بالإسبانية…")} />}
 
-      {current.type === "match" && <div className="mt-5 space-y-2">
-        {current.pairs.map((pair, i) => <div key={pair.left} className="flex items-center gap-2">
-          <span className="flex-1 rounded-xl soft p-3 font-bold text-sm" dir="ltr">{pair.left}</span>
-          <select disabled={checked} value={Array.isArray(answer) ? answer[i] ?? "" : ""} onChange={(e) => { const arr = Array.isArray(answer) ? [...answer] : current.pairs.map(() => ""); arr[i] = e.target.value; setAnswer(arr); }} className="flex-1 !py-3">
+      {current.type === "match" && <div className="mt-5 space-y-2.5">
+        {current.pairs.map((pair, i) => <div key={pair.left} className="flex flex-col sm:flex-row sm:items-center gap-2">
+          <span className="sm:flex-1 rounded-xl soft p-3 font-bold text-sm" dir="ltr">{pair.left}</span>
+          <select disabled={checked} value={Array.isArray(answer) ? answer[i] ?? "" : ""} onChange={(e) => { const arr = Array.isArray(answer) ? [...answer] : current.pairs.map(() => ""); arr[i] = e.target.value; setAnswer(arr); }} className="sm:flex-1 !py-3">
             <option value="">—</option>{shuffled.map((s) => <option key={s} value={s}>{displayOption(s)}</option>)}
           </select>
         </div>)}

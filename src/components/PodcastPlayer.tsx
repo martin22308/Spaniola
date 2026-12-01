@@ -346,7 +346,7 @@ export function PodcastPlayer({ id }: { id?: string }) {
 
       {stage === "transfer" && (
         <section className="card p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-black">
               🧠 {pick("Stage 1: Language Transfer — Deduce First!", "المرحلة 1: استنتج القاعدة بنفسك (Language Transfer)")}
             </h2>
@@ -427,7 +427,7 @@ export function PodcastPlayer({ id }: { id?: string }) {
             ))}
           </div>
 
-          <div className="flex justify-between">
+          <div className="flex flex-wrap justify-between gap-2">
             <button type="button" onClick={() => setStage("transfer")} className="btn btn-ghost min-h-[44px]">
               ← {pick("Back", "رجوع")}
             </button>
@@ -502,7 +502,7 @@ export function PodcastPlayer({ id }: { id?: string }) {
             })}
           </div>
 
-          <div className="flex justify-between">
+          <div className="flex flex-wrap justify-between gap-2">
             <button type="button" onClick={() => setStage("coffeebreak")} className="btn btn-ghost min-h-[44px]">
               ← {pick("Back", "رجوع")}
             </button>
@@ -567,7 +567,7 @@ export function PodcastPlayer({ id }: { id?: string }) {
                 value={drillInput}
                 onChange={(e) => setDrillInput(e.target.value)}
                 placeholder={pick("Speak with mic or type from memory...", "انطق بالميكروفون أو اكتب من ذاكرتك...")}
-                className="flex-1 min-w-[200px]"
+                className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px]"
                 dir="ltr"
               />
               <button
@@ -666,7 +666,7 @@ export function PodcastPlayer({ id }: { id?: string }) {
                         value={produceInputs[q.id] ?? ""}
                         onChange={(e) => setProduceInputs((p) => ({ ...p, [q.id]: e.target.value }))}
                         placeholder={pick("Speak or type exact Spanish phrase...", "انطق أو اكتب العبارة الإسبانية...")}
-                        className="flex-1 min-w-[200px]"
+                        className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px]"
                         dir="ltr"
                       />
                       <button

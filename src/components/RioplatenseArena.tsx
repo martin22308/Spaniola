@@ -165,7 +165,7 @@ export function RioplatenseArena() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => {
@@ -178,7 +178,7 @@ export function RioplatenseArena() {
             >
               ←
             </button>
-            <div className="px-3 py-2 rounded-2xl soft text-center min-w-[92px]">
+            <div className="px-3 py-2 rounded-2xl soft text-center min-w-[82px] sm:min-w-[92px]">
               <div className="text-[11px] muted font-bold">{pick("Quest Day", "يوم المهمة")}</div>
               <div className="font-black text-base">{selectedDay} / 150</div>
             </div>
@@ -351,7 +351,7 @@ export function RioplatenseArena() {
                 value={typedAnswer}
                 onChange={(e) => setTypedAnswer(e.target.value)}
                 placeholder={pick("Or type the Argentine phrase from memory...", "أو اكتب العبارة الأرجنتينية من ذاكرتك...")}
-                className="flex-1 min-w-[200px]"
+                className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px]"
                 dir="ltr"
               />
               <button type="button" onClick={() => void submitQuestCheck()} className="btn btn-outline min-h-[44px]">

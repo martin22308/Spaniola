@@ -105,7 +105,7 @@ export function PodcastHub() {
             </p>
           </div>
 
-          <div className="card p-4 min-w-[210px] space-y-2 bg-[var(--surface)]">
+          <div className="card p-4 w-full sm:w-auto sm:min-w-[210px] space-y-2 bg-[var(--surface)]">
             <div className="flex items-center justify-between text-xs font-bold">
               <span>{pick("Podcast Mastery", "إتقان الحلقات")}</span>
               <span>

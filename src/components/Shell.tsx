@@ -145,27 +145,27 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
       </aside>
 
-      <div className="flex-1 md:ms-[256px] min-w-0">
+      <div className="flex-1 md:ms-[256px] min-w-0 max-w-full">
         <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-xl">
-          <div className="mx-auto max-w-[1180px] px-4 md:px-8 h-16 flex items-center gap-3">
-            <Link href="/app" className="md:hidden inline-flex items-center gap-2 text-xl font-extrabold">
+          <div className="mx-auto max-w-[1180px] px-3 sm:px-4 md:px-8 h-14 sm:h-16 flex items-center gap-2 sm:gap-3">
+            <Link href="/app" className="md:hidden inline-flex items-center gap-1.5 sm:gap-2 text-base sm:text-xl font-extrabold shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.jpg" alt="MARTINTO Logo" className="w-8 h-8 rounded-xl object-cover border border-[var(--border)]" />
+              <img src="/logo.jpg" alt="MARTINTO Logo" className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl object-cover border border-[var(--border)] shrink-0" />
               <span>MARTINTO<span className="text-[var(--accent)]">.</span></span>
             </Link>
-            <div className="hidden md:block">
-              <div className="font-bold text-sm">{pick(current.en, current.ar)}</div>
-              <div className="text-[11px] muted">{pick("Your Spanish journey", "رحلتك مع اللغة الإسبانية")}</div>
+            <div className="hidden md:block min-w-0">
+              <div className="font-bold text-sm truncate">{pick(current.en, current.ar)}</div>
+              <div className="text-[11px] muted truncate">{pick("Your Spanish journey", "رحلتك مع اللغة الإسبانية")}</div>
             </div>
-            <div className="ms-auto flex items-center gap-2">
-              <button onClick={() => { setLang(lang === "en" ? "ar" : "en"); toast(lang === "en" ? "Arabic interface enabled" : "English interface enabled"); }} className="btn btn-ghost btn-sm" title="Switch interface language">{lang === "en" ? "عربي" : "EN"}</button>
-              <button onClick={toggleTheme} className="btn btn-ghost btn-sm !px-2.5" aria-label="Toggle theme">{theme === "light" ? <Moon size={15} /> : <Sun size={15} />}</button>
-              <button onClick={syncNow} className={`btn btn-ghost btn-sm ${online ? "" : "text-rose-500"}`} title="Sync offline changes">
+            <div className="ms-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button onClick={() => { setLang(lang === "en" ? "ar" : "en"); toast(lang === "en" ? "Arabic interface enabled" : "English interface enabled"); }} className="btn btn-ghost btn-sm !px-2 sm:!px-3" title="Switch interface language">{lang === "en" ? "عربي" : "EN"}</button>
+              <button onClick={toggleTheme} className="btn btn-ghost btn-sm !px-2 sm:!px-2.5" aria-label="Toggle theme">{theme === "light" ? <Moon size={15} /> : <Sun size={15} />}</button>
+              <button onClick={syncNow} className={`btn btn-ghost btn-sm !px-2 sm:!px-3 ${online ? "" : "text-rose-500"}`} title="Sync offline changes">
                 {online ? <Cloud size={15} /> : <CloudOff size={15} />}
                 <span className="hidden sm:inline">{online ? pick("Online", "متصل") : pick("Offline", "بدون اتصال")}</span>
               </button>
               {user ? (
-                <Link href="/app/settings" className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] py-1 ps-1 pe-3">
+                <Link href="/app/settings" className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] py-1 ps-1 pe-1 sm:pe-3 shrink-0">
                   {coach ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={coach.image} alt={coach.name} className="w-7 h-7 rounded-full object-cover" />
@@ -178,34 +178,34 @@ export function Shell({ children }: { children: ReactNode }) {
                 <Link href="/login" className="btn btn-primary btn-sm">{pick("Sign in", "دخول")}</Link>
               )}
               <div className="md:hidden">
-                <button className="btn btn-ghost btn-sm !px-2.5" onClick={() => setMenu(!menu)} aria-label={pick("Menu", "القائمة")}>
+                <button className="btn btn-ghost btn-sm !px-2 sm:!px-2.5" onClick={() => setMenu(!menu)} aria-label={pick("Menu", "القائمة")}>
                   <Menu size={17} />
                 </button>
               </div>
             </div>
           </div>
           {menu && (
-            <div className="md:hidden border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 grid grid-cols-2 gap-2 pop">
+            <div className="md:hidden border-t border-[var(--border)] bg-[var(--surface)] px-3 py-3 grid grid-cols-2 gap-1.5 max-h-[calc(100dvh-4rem)] overflow-y-auto pop">
               {items.map((item) => {
                 const Icon = item.Icon;
                 return (
-                  <Link key={item.href} href={item.href} className={`nav-link ${pathname === item.href ? "active" : ""}`}>
-                    <Icon size={15} />
-                    <span>{pick(item.en, item.ar)}</span>
+                  <Link key={item.href} href={item.href} className={`nav-link !px-2.5 !py-2.5 min-w-0 ${pathname === item.href ? "active" : ""}`}>
+                    <Icon size={15} className="shrink-0" />
+                    <span className="truncate text-xs sm:text-sm">{pick(item.en, item.ar)}</span>
                   </Link>
                 );
               })}
               {user && (
-                <button onClick={logout} className="nav-link col-span-2">
-                  <LogOut size={15} />
-                  <span>{pick("Sign out", "تسجيل الخروج")}</span>
+                <button onClick={logout} className="nav-link col-span-2 !px-2.5 !py-2.5">
+                  <LogOut size={15} className="shrink-0" />
+                  <span className="text-xs sm:text-sm">{pick("Sign out", "تسجيل الخروج")}</span>
                 </button>
               )}
             </div>
           )}
         </header>
-        {!online && <div className="bg-amber-500 text-amber-950 text-center text-xs font-bold py-1.5">{pick("You're offline — downloaded lessons and saved vocabulary still work.", "أنت بدون اتصال — الدروس المحمّلة والمفردات المحفوظة تعمل.")}</div>}
-        <main className="mx-auto max-w-[1180px] px-4 md:px-8 py-6 md:py-10 pb-28 md:pb-12">{children}</main>
+        {!online && <div className="bg-amber-500 text-amber-950 text-center text-xs font-bold py-1.5 px-3">{pick("You're offline — downloaded lessons and saved vocabulary still work.", "أنت بدون اتصال — الدروس المحمّلة والمفردات المحفوظة تعمل.")}</div>}
+        <main className="mx-auto max-w-[1180px] px-3 sm:px-4 md:px-8 py-4 sm:py-6 md:py-10 pb-24 sm:pb-28 md:pb-12 min-w-0 w-full">{children}</main>
       </div>
 
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] backdrop-blur-xl border-t border-[var(--border)] shadow-[0_-8px_28px_-14px_rgba(20,16,48,0.28)] grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
@@ -213,9 +213,9 @@ export function Shell({ children }: { children: ReactNode }) {
           const Icon = item.Icon;
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
-            <Link key={item.href} href={item.href} className={`flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold ${active ? "text-[var(--brand)]" : "muted"}`}>
+            <Link key={item.href} href={item.href} className={`flex flex-col items-center gap-0.5 py-2.5 px-1 min-w-0 text-[10px] font-semibold ${active ? "text-[var(--brand)]" : "muted"}`}>
               <Icon size={18} />
-              <span>{pick(item.en.split(" ")[0], item.ar.split(" ")[0])}</span>
+              <span className="truncate max-w-full">{pick(item.en.split(" ")[0], item.ar.split(" ")[0])}</span>
             </Link>
           );
         })}

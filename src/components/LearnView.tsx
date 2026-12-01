@@ -181,9 +181,9 @@ export function LearnView({ levels, units, lessons, packages }: Props) {
         })}
       </div>
 
-      <section className="card p-6 md:p-8">
-        <div className="flex flex-wrap items-center gap-5 justify-between">
-          <div>
+      <section className="card p-4 sm:p-6 md:p-8">
+        <div className="flex flex-wrap items-center gap-4 sm:gap-5 justify-between">
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className="chip">
                 {level.id} · {pick(level.status === "published" ? "Published" : "Planned", level.status === "published" ? "منشور" : "مخطط")}
@@ -192,13 +192,13 @@ export function LearnView({ levels, units, lessons, packages }: Props) {
                 {levelUnits.length} {pick("units", "وحدات")} · {levelLessons.length} {pick("lessons", "دروس")}
               </span>
             </div>
-            <h2 className="text-2xl font-black">{pick(level.titleEn, level.titleAr)}</h2>
+            <h2 className="text-xl sm:text-2xl font-black">{pick(level.titleEn, level.titleAr)}</h2>
             <p className="muted text-sm mt-1 max-w-xl">{pick(level.descriptionEn, level.descriptionAr)}</p>
           </div>
-          <div className="flex flex-col items-end gap-3">
-            <div className="flex items-center gap-3">
-              <div className="text-3xl font-black">{pct}%</div>
-              <div className="w-36">
+          <div className="flex flex-col items-start sm:items-end gap-3 w-full sm:w-auto">
+            <div className="flex items-center gap-3 w-full sm:w-auto">
+              <div className="text-2xl sm:text-3xl font-black">{pct}%</div>
+              <div className="flex-1 sm:w-36">
                 <div className="progress-track">
                   <div className="progress-fill" style={{ width: `${pct}%` }} />
                 </div>
@@ -252,12 +252,12 @@ export function LearnView({ levels, units, lessons, packages }: Props) {
         if (!list.length) return null;
         return (
           <section key={unit.id}>
-            <div className="flex items-end justify-between mb-3">
-              <div>
-                <h3 className="font-black text-xl">{pick(unit.titleEn, unit.titleAr)}</h3>
+            <div className="flex flex-wrap items-end justify-between gap-2 mb-3">
+              <div className="min-w-0 flex-1">
+                <h3 className="font-black text-lg sm:text-xl">{pick(unit.titleEn, unit.titleAr)}</h3>
                 <p className="text-sm muted">{pick(unit.descriptionEn, unit.descriptionAr)}</p>
               </div>
-              <span className="chip">
+              <span className="chip shrink-0">
                 {list.length} {pick("lessons", "دروس")}
               </span>
             </div>
@@ -265,7 +265,7 @@ export function LearnView({ levels, units, lessons, packages }: Props) {
               {list.map((l, i) => {
                 const pkg = packages.find((p) => p.lessonId === l.id);
                 return (
-                  <div key={l.id} className="card p-5 lesson-card">
+                  <div key={l.id} className="card p-4 sm:p-5 lesson-card">
                     <div className="flex items-start gap-4">
                       <div
                         className={`shrink-0 w-11 h-11 rounded-2xl grid place-items-center font-black ${

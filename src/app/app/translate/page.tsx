@@ -174,14 +174,14 @@ export default function TranslatePage() {
 
     {!online && <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 text-sm">{pick("Offline mode: uses your saved history and the built-in AVE dictionary (~1,100 words & phrases).", "وضع بدون اتصال: يستخدم سجلّك المحفوظ والقاموس المدمج لمنهج AVE (أكثر من 1100 كلمة وعبارة).")}</div>}
 
-    <div className="flex gap-2 border-b border-[var(--border)]">
-      {(["translate", "history", "favorites"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`px-4 py-3 text-sm font-bold border-b-2 -mb-px ${tab === t ? "border-[var(--brand)] text-[var(--brand)]" : "border-transparent muted"}`}>{t === "translate" ? pick("Translate", "ترجمة") : t === "history" ? pick("History", "السجل") : pick("Favorites", "المفضلة")}</button>)}
+    <div className="flex gap-2 border-b border-[var(--border)] overflow-x-auto">
+      {(["translate", "history", "favorites"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`shrink-0 px-4 py-3 text-sm font-bold border-b-2 -mb-px ${tab === t ? "border-[var(--brand)] text-[var(--brand)]" : "border-transparent muted"}`}>{t === "translate" ? pick("Translate", "ترجمة") : t === "history" ? pick("History", "السجل") : pick("Favorites", "المفضلة")}</button>)}
     </div>
 
     {tab === "translate" && <>
-      <div className="card p-5 md:p-7">
-        <div className="flex flex-wrap items-center gap-3 mb-4">
-          <select value={pair} onChange={(e) => { setPair(e.target.value); setResult(null); }} className="!w-auto min-w-56 font-bold">{pairs.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
+      <div className="card p-4 sm:p-5 md:p-7">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4">
+          <select value={pair} onChange={(e) => { setPair(e.target.value); setResult(null); }} className="w-full sm:!w-auto sm:min-w-56 font-bold">{pairs.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
           <button onClick={swap} className="btn btn-ghost btn-sm">⇄ {pick("Swap", "تبديل")}</button>
           <span className={`chip ms-auto ${online ? "!bg-emerald-500/12 !text-emerald-600 dark:!text-emerald-300" : "!bg-amber-500/15 !text-amber-700 dark:!text-amber-300"}`}>
             {online ? "☁ " + pick("Live + Offline Ready", "مباشر + يعمل أوفلاين") : "⚠ " + pick("Offline Dictionary", "القاموس المدمج")}

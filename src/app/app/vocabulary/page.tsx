@@ -123,11 +123,11 @@ export default function VocabularyPage() {
       <button onClick={() => { setTab("add"); setEditing(null); setForm(empty); }} className="btn btn-primary">＋ {pick("Add word", "أضف كلمة")}</button>
     </div>
 
-    <div className="grid grid-cols-3 gap-3">
-      {[[words.length, pick("saved words", "كلمة محفوظة"), "📚"], [cards.length, pick("due today", "مستحقة اليوم"), "🔔"], [words.filter((w) => (w.card?.repetitions ?? 0) > 2).length, pick("well known", "معروفة جيداً"), "🌱"]].map(([v, l, i]) => <div key={String(l)} className="card p-4"><div className="text-2xl">{i}</div><div className="text-2xl font-black mt-1">{v}</div><div className="text-xs muted">{l}</div></div>)}
+    <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      {[[words.length, pick("saved words", "كلمة محفوظة"), "📚"], [cards.length, pick("due today", "مستحقة اليوم"), "🔔"], [words.filter((w) => (w.card?.repetitions ?? 0) > 2).length, pick("well known", "معروفة جيداً"), "🌱"]].map(([v, l, i]) => <div key={String(l)} className="card p-3 sm:p-4"><div className="text-xl sm:text-2xl">{i}</div><div className="text-xl sm:text-2xl font-black mt-1">{v}</div><div className="text-[11px] sm:text-xs muted">{l}</div></div>)}
     </div>
 
-    <div className="flex gap-2 border-b border-[var(--border)]">
+    <div className="flex gap-1 sm:gap-2 border-b border-[var(--border)] overflow-x-auto">
       {(["list", "review", "add"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`px-4 py-3 text-sm font-bold border-b-2 -mb-px ${tab === t ? "border-[var(--brand)] text-[var(--brand)]" : "border-transparent muted"}`}>{t === "list" ? pick("All words", "كل الكلمات") : t === "review" ? `${pick("Flashcards", "البطاقات")} (${cards.length})` : pick("Add / edit", "إضافة / تعديل")}</button>)}
     </div>
 
@@ -154,7 +154,7 @@ export default function VocabularyPage() {
           <div className="text-3xl md:text-4xl font-black" dir="ltr">{current.word.spanish}</div>
           {revealed ? <div className="mt-5 text-center pop"><div className="text-lg font-bold">{current.word.arabic}</div><div className="muted">{current.word.english}</div><div className="text-sm muted mt-3 italic" dir="ltr">{current.word.exampleEs}</div></div> : <div className="muted text-sm mt-8">{pick("What does it mean?", "ماذا تعني؟")}</div>}
         </button>
-        {revealed && <div className="grid grid-cols-4 gap-2 mt-4">
+        {revealed && <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
           {[[1, "Again", "مرة أخرى"], [3, "Hard", "صعب"], [4, "Good", "جيد"], [5, "Easy", "سهل"]].map(([g, en, ar]) => <button key={String(g)} onClick={() => grade(Number(g))} className={`btn ${Number(g) < 3 ? "btn-ghost" : "btn-primary"} !px-2`}>{pick(String(en), String(ar))}</button>)}
         </div>}
         {!revealed && <button onClick={() => setRevealed(true)} className="btn btn-primary w-full mt-4">{pick("Show answer", "أظهر الإجابة")}</button>}

@@ -128,7 +128,7 @@ export default function ConversationPage() {
           🎧 {pick("Works with regular headphones & headset mics", "يعمل بالسماعة العادية وسماعات الرأس بميكروفون")}
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <label className="text-xs muted font-bold cursor-pointer inline-flex items-center gap-1.5 me-2">
           <input type="checkbox" checked={showTranslations} onChange={(e) => setShowTranslations(e.target.checked)} className="!w-4 !h-4 accent-[var(--brand)]" />
           {pick("Show translation", "إظهار الترجمة")}
@@ -151,8 +151,8 @@ export default function ConversationPage() {
       <section className="card flex flex-col h-[min(70vh,680px)] overflow-hidden">
         <div className="border-b border-[var(--border)] p-4 flex items-center gap-3">
           <div className="stat-icon bg-indigo-500/10">{scenarios.find((s) => s.id === conversation.scenario)?.icon ?? "💬"}</div>
-          <div className="flex-1">
-            <div className="font-bold text-sm">{conversation.title}</div>
+          <div className="flex-1 min-w-0">
+            <div className="font-bold text-sm truncate">{conversation.title}</div>
             <div className="text-xs muted">{conversation.level} · {conversation.mode === "ai" ? "OpenAI tutor" : "Built-in practice tutor"}</div>
           </div>
           <button onClick={() => setConversation(null)} className="btn btn-ghost btn-sm">{pick("New chat", "محادثة جديدة")}</button>
@@ -194,7 +194,7 @@ export default function ConversationPage() {
         </div>
         <form onSubmit={send} className="border-t border-[var(--border)] p-3 flex gap-2">
           <button type="button" onClick={voice} className={`btn btn-ghost btn-sm !px-3 ${listening ? "!bg-rose-500/20 !text-rose-500" : ""}`} title="Speak with microphone or headset">{listening ? "⏹" : "🎤"}</button>
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder={pick("Write or speak in Spanish…", "اكتب أو تحدّث بالإسبانية…")} dir="ltr" className="!rounded-full" />
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder={pick("Write or speak in Spanish…", "اكتب أو تحدّث بالإسبانية…")} dir="ltr" className="min-w-0 flex-1 !rounded-full" />
           <button className="btn btn-primary !rounded-full !px-5" disabled={!text.trim() || busy}>{pick("Send", "إرسال")}</button>
         </form>
       </section>
