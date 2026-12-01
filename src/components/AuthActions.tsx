@@ -4,6 +4,61 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/Providers";
 
+const OFFLINE_ACCOUNTS: Record<string, { hash: string; id: number; name: string; avatar: string }> = {
+  "michael@spaniola.app": {
+    hash: "ed69750053d78fc8175de9a3ae89e6993724793e23b1aaea995ba3fb33d4f220",
+    id: -1,
+    name: "Michael",
+    avatar: "🦊",
+  },
+  "martina@spaniola.app": {
+    hash: "6fb6036d271929b62ab3b0a37bfb0122e26151baac99664fdfd4076d7e2787b7",
+    id: -2,
+    name: "Martina",
+    avatar: "🦋",
+  },
+};
+
+async function sha256Hex(value: string): Promise<string> {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function verifyOfflineLogin(email: string, password: string) {
+  const normalized = email.trim().toLowerCase();
+  const account = OFFLINE_ACCOUNTS[normalized];
+  if (!account || typeof crypto === "undefined" || !crypto.subtle) return null;
+  const computed = await sha256Hex(`${normalized}:${password}`);
+  if (computed !== account.hash) return null;
+
+  try {
+    const cached = localStorage.getItem("martinto:last-user:v1");
+    if (cached) {
+      const parsed = JSON.parse(cached) as {
+        id: number; name: string; email: string; nativeLang: string; role: string; isGuest: boolean; avatar: string; xp: number; streak: number;
+      };
+      if (parsed?.email?.toLowerCase() === normalized) return parsed;
+    }
+  } catch {
+    // Fall back to default offline profile
+  }
+
+  return {
+    id: account.id,
+    name: account.name,
+    email: normalized,
+    nativeLang: "ar",
+    role: "learner",
+    isGuest: false,
+    avatar: account.avatar,
+    xp: 0,
+    streak: 0,
+  };
+}
+
 export function AuthForm({ mode = "login" }: { mode?: "login" | "register" }) {
   const router = useRouter();
   const { setUser, toast, pick } = useApp();
@@ -12,17 +67,41 @@ export function AuthForm({ mode = "login" }: { mode?: "login" | "register" }) {
   const [error, setError] = useState("");
   const isLogin = mode === "login" || mode === "register";
 
+  async function completeOfflineLogin() {
+    const offlineUser = await verifyOfflineLogin(form.email, form.password);
+    setBusy(false);
+    if (!offlineUser) {
+      setError(pick("Invalid email or password", "البريد الإلكتروني أو كلمة المرور غير صحيحة"));
+      return;
+    }
+    setUser(offlineUser);
+    toast(pick(`Signed in offline (${offlineUser.name})`, `تم تسجيل الدخول أوفلاين (${offlineUser.name})`));
+    const hasCachedApp =
+      typeof window !== "undefined" && "caches" in window
+        ? Boolean(await window.caches.match("/app").catch(() => null))
+        : false;
+    router.push(hasCachedApp ? "/app" : "/offline");
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!isLogin) return;
     setBusy(true);
     setError("");
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      await completeOfflineLogin();
+      return;
+    }
     try {
       const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "login", email: form.email, password: form.password }),
       });
+      if (res.status >= 500) {
+        await completeOfflineLogin();
+        return;
+      }
       const data = await res.json().catch(() => ({ error: `Server error (${res.status}). Check database connection.` }));
       setBusy(false);
       if (!res.ok) {
@@ -33,9 +112,8 @@ export function AuthForm({ mode = "login" }: { mode?: "login" | "register" }) {
       toast(pick(`Welcome back, ${data.user?.name ?? ""}!`, `مرحباً بعودتك ${data.user?.name ?? ""}!`));
       router.push("/app");
       router.refresh();
-    } catch (err: any) {
-      setBusy(false);
-      setError(err?.message || "Connection error. Please try again.");
+    } catch {
+      await completeOfflineLogin();
     }
   }
 

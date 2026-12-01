@@ -1,8 +1,9 @@
-const CACHE = "martinto-v18";
+const CACHE = "martinto-v19";
 const SHELL = [
   "/",
   "/logo.jpg",
   "/login",
+  "/offline",
   "/app/podcast/offline",
   "/app/speak/offline",
   "/app/lesson/offline",

@@ -37,14 +37,55 @@ export function useApp() {
   return value;
 }
 
+const USER_CACHE_KEY = "martinto:user:v1";
+const LAST_USER_KEY = "martinto:last-user:v1";
+
 export function Providers({ children, initialUser }: { children: ReactNode; initialUser: User | null }) {
-  const [user, setUser] = useState<User | null>(initialUser);
+  const [user, setUserState] = useState<User | null>(initialUser);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [lang, setLangState] = useState<"en" | "ar">("en");
   const [character, setCharacterState] = useState<CharacterId | null>(null);
   const [online, setOnline] = useState(true);
   const [synced, setSynced] = useState(0);
   const [toasts, setToasts] = useState<Toast[]>([]);
+
+  const setUser = useCallback((u: User | null) => {
+    setUserState(u);
+    if (typeof window === "undefined") return;
+    try {
+      if (u) {
+        localStorage.setItem(USER_CACHE_KEY, JSON.stringify(u));
+        localStorage.setItem(LAST_USER_KEY, JSON.stringify(u));
+      } else {
+        localStorage.removeItem(USER_CACHE_KEY);
+      }
+    } catch {
+      // Ignore storage failures
+    }
+  }, []);
+
+  useEffect(() => {
+    if (initialUser) {
+      try {
+        localStorage.setItem(USER_CACHE_KEY, JSON.stringify(initialUser));
+        localStorage.setItem(LAST_USER_KEY, JSON.stringify(initialUser));
+      } catch {
+        // Ignore storage failures
+      }
+    } else if (!navigator.onLine) {
+      try {
+        const cached = localStorage.getItem(USER_CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached) as User;
+          if (parsed?.email) {
+            void Promise.resolve().then(() => setUserState(parsed));
+          }
+        }
+      } catch {
+        // Ignore invalid cache
+      }
+    }
+  }, [initialUser]);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("lingua-theme") as "light" | "dark" | null;
@@ -72,9 +113,13 @@ export function Providers({ children, initialUser }: { children: ReactNode; init
     if (typeof window === "undefined" || !window.location.pathname.startsWith("/app")) return;
     const timer = window.setTimeout(() => {
       void import("@/lib/offline-curriculum").then((m) => m.syncLessonsForOffline()).catch(() => undefined);
+      if (navigator.onLine && user) {
+        const routesToWarm = ["/app", "/app/learn", "/app/speak", "/app/speak/offline", "/app/podcast", "/app/podcast/offline", "/app/lesson/offline", "/app/practice", "/app/vocabulary"];
+        void Promise.allSettled(routesToWarm.map((r) => fetch(r, { credentials: "same-origin" })));
+      }
     }, 1500);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     if (!online || !user) return;
