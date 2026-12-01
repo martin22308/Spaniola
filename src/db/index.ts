@@ -12,15 +12,24 @@ const globalForDb = globalThis as typeof globalThis & {
   __arenaNextJsDrizzleDb?: NodePgDatabase<typeof schema>;
 };
 
-export function hasConfiguredDatabase(): boolean {
-  return Boolean(
+function getConfiguredDatabaseUrl(): string | undefined {
+  return (
     process.env.NETLIFY_DB_URL ||
-      process.env.NETLIFY_DATABASE_URL ||
-      process.env.DATABASE_URL ||
-      process.env.POSTGRES_URL ||
-      process.env.POSTGRES_PRISMA_URL ||
-      process.env.NODE_ENV !== "production",
+    process.env.NETLIFY_DATABASE_URL ||
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_DATABASE_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    process.env.POSTGRES_URL_NON_POOLING ||
+    process.env.STORAGE_DATABASE_URL ||
+    process.env.STORAGE_POSTGRES_URL ||
+    process.env.STORAGE_URL ||
+    process.env.STORAGE_PRISMA_URL
   );
+}
+
+export function hasConfiguredDatabase(): boolean {
+  return Boolean(getConfiguredDatabaseUrl() || process.env.NODE_ENV !== "production");
 }
 
 function shouldUseSsl(connectionString: string): boolean {
@@ -49,12 +58,7 @@ function createDb(): NodePgDatabase<typeof schema> {
     }
   }
 
-  const databaseUrl =
-    process.env.NETLIFY_DATABASE_URL ||
-    process.env.DATABASE_URL ||
-    process.env.POSTGRES_URL ||
-    process.env.POSTGRES_PRISMA_URL ||
-    localFallbackUrl;
+  const databaseUrl = getConfiguredDatabaseUrl() || localFallbackUrl;
 
   const pool =
     globalForDb.__arenaNextJsPostgresqlPool ??
