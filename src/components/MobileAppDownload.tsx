@@ -9,10 +9,13 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+const RELEASE_APK_URL =
+  "https://github.com/martin22308/Spaniola/releases/download/mobile-latest/MARTINTO-Android.apk";
+
 export function MobileAppDownload() {
   const { pick, toast } = useApp();
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [hasApk, setHasApk] = useState(false);
+  const [hasLocalApk, setHasLocalApk] = useState(false);
   const [hasIpa, setHasIpa] = useState(false);
   const [showBuildHelp, setShowBuildHelp] = useState(false);
 
@@ -25,7 +28,7 @@ export function MobileAppDownload() {
 
     fetch("/downloads/MARTINTO-Android.apk", { method: "HEAD" })
       .then((r) => {
-        if (r.ok) setHasApk(true);
+        if (r.ok) setHasLocalApk(true);
       })
       .catch(() => undefined);
     fetch("/downloads/MARTINTO-iOS.ipa", { method: "HEAD" })
@@ -36,6 +39,8 @@ export function MobileAppDownload() {
 
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
+
+  const apkHref = hasLocalApk ? "/downloads/MARTINTO-Android.apk" : RELEASE_APK_URL;
 
   async function triggerPwaInstall() {
     if (installPrompt) {
@@ -80,7 +85,7 @@ export function MobileAppDownload() {
             <div className="flex items-center justify-between">
               <span className="font-black text-base">🤖 {pick("Android (APK)", "أندرويد (APK)")}</span>
               <span className="chip !py-0.5 !bg-emerald-500/12 !text-emerald-600 dark:!text-emerald-300">
-                {hasApk ? pick("APK Ready", "APK جاهز") : pick("PWA + Capacitor", "PWA + APK")}
+                {pick("APK Ready", "APK جاهز")}
               </span>
             </div>
             <p className="text-xs muted leading-relaxed">
@@ -95,15 +100,15 @@ export function MobileAppDownload() {
             <button type="button" onClick={triggerPwaInstall} className="btn btn-primary btn-sm flex-1">
               ⚡ {pick("Install on Android", "تثبيت فوري (أندرويد)")}
             </button>
-            {hasApk ? (
-              <a href="/downloads/MARTINTO-Android.apk" download="MARTINTO-Android.apk" className="btn btn-outline btn-sm">
-                <Download size={14} /> {pick("Download APK", "تحميل APK")}
-              </a>
-            ) : (
-              <button type="button" onClick={() => setShowBuildHelp((v) => !v)} className="btn btn-outline btn-sm">
-                <Download size={14} /> {pick("Get APK", "ملف APK")}
-              </button>
-            )}
+            <a
+              href={apkHref}
+              download="MARTINTO-Android.apk"
+              target={hasLocalApk ? undefined : "_blank"}
+              rel={hasLocalApk ? undefined : "noopener noreferrer"}
+              className="btn btn-outline btn-sm"
+            >
+              <Download size={14} /> {pick("Download APK", "تحميل APK")}
+            </a>
           </div>
         </div>
 

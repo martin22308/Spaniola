@@ -57,31 +57,29 @@ export async function POST(request: Request) {
 
   const cfg = detectUnifiedTtsConfig(process.env, pref);
   if (!cfg.configured || cfg.activeProvider === "none") {
-    // Cloud-neural fallback (Google Translate TTS is strictly female Spanish; for boy, let device male voice handle it)
-    if (gender === "girl") {
-      try {
-        const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=es&client=tw-ob&q=${encodeURIComponent(input.slice(0, 180))}`;
-        const gRes = await fetch(googleTtsUrl, {
-          headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
-          signal: AbortSignal.timeout(10000),
-        });
-        if (gRes.ok) {
-          const audio = await gRes.arrayBuffer();
-          if (audio.byteLength > 200) {
-            return new Response(audio, {
-              status: 200,
-              headers: {
-                "Content-Type": "audio/mpeg",
-                "Cache-Control": "public, max-age=604800",
-                "X-TTS-Provider": "cloud-neural",
-                "X-TTS-Voice": "camila-es",
-              },
-            });
-          }
+    // Cloud-neural fallback when device has no local Spanish TTS voice
+    try {
+      const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=es&client=tw-ob&q=${encodeURIComponent(input.slice(0, 180))}`;
+      const gRes = await fetch(googleTtsUrl, {
+        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (gRes.ok) {
+        const audio = await gRes.arrayBuffer();
+        if (audio.byteLength > 200) {
+          return new Response(audio, {
+            status: 200,
+            headers: {
+              "Content-Type": "audio/mpeg",
+              "Cache-Control": "public, max-age=604800",
+              "X-TTS-Provider": "cloud-neural",
+              "X-TTS-Voice": "camila-es",
+            },
+          });
         }
-      } catch {
-        // Fall through to 503 so device speech synthesis takes over
       }
+    } catch {
+      // Fall through to 503 so device speech synthesis takes over
     }
 
     return Response.json(

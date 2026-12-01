@@ -270,7 +270,7 @@ async function tryPlayNeuralTts(
       ? status.providers.elevenlabs.configured
       : preferredEngine === "orpheus"
         ? status.providers.orpheus.configured
-        : status.configured || (allowCloudFallback && gender === "girl");
+        : status.configured || allowCloudFallback;
   if (!engineReady || !navigator.onLine || token !== sequenceToken) return false;
 
   try {

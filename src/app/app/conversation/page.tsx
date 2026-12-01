@@ -124,9 +124,13 @@ export default function ConversationPage() {
       <div>
         <p className="text-sm muted font-semibold">{pick("Practise out loud, safely", "تدرّب بصوت عالٍ بأمان")}</p>
         <h1 className="text-3xl md:text-4xl font-black mt-1">{pick("Conversation partner", "شريك المحادثة")}</h1>
-        <div className="inline-flex items-center gap-2 mt-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+        <button
+          type="button"
+          onClick={() => speak("¡Hola! ¿Cómo estás hoy? Practiquemos juntos.", "es")}
+          className="inline-flex items-center gap-2 mt-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:opacity-85 transition"
+        >
           🎧 {pick("Works with regular headphones & headset mics", "يعمل بالسماعة العادية وسماعات الرأس بميكروفون")}
-        </div>
+        </button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <label className="text-xs muted font-bold cursor-pointer inline-flex items-center gap-1.5 me-2">

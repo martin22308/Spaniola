@@ -1,5 +1,8 @@
 name: Build Android APK & iOS IPA
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
     inputs:
@@ -54,6 +57,16 @@ jobs:
         with:
           name: MARTINTO-Android-APK
           path: dist-mobile/MARTINTO-Android.apk
+
+      - name: Publish Direct APK Download Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mobile-latest
+          name: MARTINTO Mobile Builds
+          files: dist-mobile/MARTINTO-Android.apk
+          prerelease: false
+          make_latest: true
 
   build-ios:
     name: Build iOS Package (.ipa)

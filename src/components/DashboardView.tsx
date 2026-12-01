@@ -146,7 +146,17 @@ export function DashboardView({ user, stats, activities, badges, nextLesson, rec
       <section className="card p-4 sm:p-6 relative overflow-hidden">
         <div className="absolute -bottom-10 -end-8 text-[9rem] opacity-[.06]">✦</div>
         <div className="flex items-center justify-between"><h2 className="font-black text-lg">{pick("Word of the day", "كلمة اليوم")}</h2><span className="chip">ES</span></div>
-        <div className="mt-4 text-3xl font-black" dir="ltr">{word.es}</div>
+        <div className="mt-4 flex items-center justify-between gap-2">
+          <div className="text-3xl font-black" dir="ltr">{word.es}</div>
+          <button
+            type="button"
+            onClick={() => speak(word.es)}
+            className="btn btn-ghost btn-sm !px-2.5 shrink-0"
+            aria-label={pick("Hear word", "استمع للكلمة")}
+          >
+            🔊
+          </button>
+        </div>
         <div className="mt-1 text-sm muted">{word.ar} · {word.en}</div>
         <div className="mt-4 rounded-2xl soft p-3">
           <div className="text-sm font-bold" dir="ltr">{word.phraseEs}</div>

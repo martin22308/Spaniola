@@ -95,7 +95,13 @@ export function SpeakHub() {
         )}</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <span className="chip !py-2 !px-3 !bg-indigo-500/10 !text-indigo-600 dark:!text-indigo-300">🎧 {pick("Headphone friendly", "يدعم السماعة العادية")}</span>
+        <button
+          type="button"
+          onClick={() => speak("¡Hola! Qué bueno practicar español juntos hoy.")}
+          className="chip !py-2 !px-3 !bg-indigo-500/10 !text-indigo-600 dark:!text-indigo-300 hover:opacity-85 transition"
+        >
+          🎧 {pick("Headphone friendly", "يدعم السماعة العادية")}
+        </button>
         <span className="chip !py-2 !px-3"><Flame size={14} className="text-orange-500" /> {data.streak} {pick("day streak", "يوم متتالي")}</span>
         <span className="chip !py-2 !px-3"><CalendarDays size={14} /> {doneToday}/{Math.min(3, list.length)} {pick("today", "اليوم")}</span>
       </div>
