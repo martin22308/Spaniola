@@ -15,10 +15,6 @@ Seeding happens automatically on first request (levels, units, 90 lessons, demo 
 
 ### Demo accounts
 
-| Role | Email | Password |
-|---|---|---|
-| Learner (Arabic, progress + vocabulary + history seeded) | `demo@lingua.app` | `demo1234` |
-| Admin | `admin@lingua.app` | `admin1234` |
 
 You can also enter **guest mode** from the sign-in page: progress is queued locally in IndexedDB and can be synced after registering.
 
