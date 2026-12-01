@@ -12,6 +12,10 @@ on:
         default: "https://spaniola.vercel.app"
   push:
     branches: [main]
+    paths:
+      - "capacitor.config.ts"
+      - "capacitor-www/**"
+      - ".github/workflows/build-mobile.yml"
     tags: ["v*"]
 
 jobs:
@@ -35,7 +39,7 @@ jobs:
 
       - name: Install Capacitor CLI & Android platform
         run: |
-          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
           npx cap add android
           npx cap sync android
         env:
