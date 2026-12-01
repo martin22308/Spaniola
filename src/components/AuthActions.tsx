@@ -59,7 +59,13 @@ async function verifyOfflineLogin(email: string, password: string) {
   };
 }
 
-export function AuthForm({ mode = "login" }: { mode?: "login" | "register" }) {
+export function AuthForm({
+  mode = "login",
+  onOfflineSuccess,
+}: {
+  mode?: "login" | "register";
+  onOfflineSuccess?: () => void;
+}) {
   const router = useRouter();
   const { setUser, toast, pick } = useApp();
   const [form, setForm] = useState({ email: "", password: "" });
@@ -76,6 +82,10 @@ export function AuthForm({ mode = "login" }: { mode?: "login" | "register" }) {
     }
     setUser(offlineUser);
     toast(pick(`Signed in offline (${offlineUser.name})`, `تم تسجيل الدخول أوفلاين (${offlineUser.name})`));
+    if (onOfflineSuccess) {
+      onOfflineSuccess();
+      return;
+    }
     const hasCachedApp =
       typeof window !== "undefined" && "caches" in window
         ? Boolean(await window.caches.match("/app").catch(() => null))
@@ -97,13 +107,16 @@ export function AuthForm({ mode = "login" }: { mode?: "login" | "register" }) {
       await completeOfflineLogin();
       return;
     }
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? window.setTimeout(() => controller.abort(), 3500) : null;
     try {
       const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "login", email: form.email, password: form.password }),
-        signal: typeof AbortSignal !== "undefined" && "timeout" in AbortSignal ? AbortSignal.timeout(4000) : undefined,
+        signal: controller?.signal,
       });
+      if (timer !== null) window.clearTimeout(timer);
       if (res.status >= 500) {
         await completeOfflineLogin();
         return;
@@ -119,6 +132,7 @@ export function AuthForm({ mode = "login" }: { mode?: "login" | "register" }) {
       router.push("/app");
       router.refresh();
     } catch {
+      if (timer !== null) window.clearTimeout(timer);
       await completeOfflineLogin();
     }
   }
