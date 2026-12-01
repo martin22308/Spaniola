@@ -42,7 +42,7 @@ export function Tilt3D({
       ref={ref}
       onPointerMove={handleMove}
       onPointerLeave={reset}
-      className={`tilt-3d ${className}`}
+      className={`tilt-3d min-w-0 max-w-full ${className}`}
     >
       {children}
     </div>

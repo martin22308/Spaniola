@@ -415,10 +415,17 @@ function voiceQualityScore(
     else return -1;
   }
 
-  if (name.includes("natural") || name.includes("neural") || name.includes("online")) score += 45;
-  if (name.includes("google")) score += 32;
-  if (name.includes("enhanced") || name.includes("premium") || name.includes("siri")) score += 26;
-  if (!voice.localService) score += 10;
+  const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
+  if (isOffline) {
+    if (voice.localService) score += 140;
+    else score -= 220;
+    if (name.includes("online")) score -= 220;
+  } else {
+    if (name.includes("natural") || name.includes("neural") || name.includes("online")) score += 45;
+    if (name.includes("google")) score += 32;
+    if (name.includes("enhanced") || name.includes("premium") || name.includes("siri")) score += 26;
+    if (!voice.localService) score += 10;
+  }
 
   const female = isFemaleVoice(voice);
   const male = isMaleVoice(voice);

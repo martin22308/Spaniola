@@ -6,6 +6,9 @@ import { CharacterSelector } from "@/components/CharacterSelector";
 import { MobileAppDownload } from "@/components/MobileAppDownload";
 import { useApp } from "@/components/Providers";
 import { cacheLesson, offline } from "@/lib/offline";
+import { conversations } from "@/lib/conversations";
+import { dailyWord } from "@/lib/curriculum";
+import { PODCAST_EPISODES } from "@/lib/podcast";
 import type { TtsEnginePreference } from "@/lib/orpheus";
 import {
   fetchTtsStatus,
@@ -86,7 +89,14 @@ export default function SettingsPage() {
     const res = await fetch("/api/lessons").then((r) => r.json());
     const selected = (res.lessons ?? []).filter((l: { cefr: string; published: boolean }) => l.published && (downloadLevel === "ALL" || l.cefr === downloadLevel));
     let n = 0;
-    const audioQueue: string[] = [];
+    const audioQueue: string[] = [dailyWord.es, dailyWord.phraseEs];
+    for (const c of conversations.slice(0, 10)) {
+      const t = c.turns.find((x) => x.role === "tutor");
+      if (t && t.role === "tutor" && t.es) audioQueue.push(t.es);
+    }
+    for (const ep of PODCAST_EPISODES) {
+      if (ep.notesDialogue[0]?.es) audioQueue.push(ep.notesDialogue[0].es);
+    }
     for (const l of selected) {
       try {
         const detail = await fetch(`/api/lessons/${l.id}`).then((r) => r.json());
@@ -105,7 +115,7 @@ export default function SettingsPage() {
         for (const p of content?.phrases ?? []) if (p.es) audioQueue.push(p.es);
       } catch { /* skip failed lesson */ }
     }
-    const audioSaved = await precacheAudioClips(audioQueue.slice(0, 60), character ?? "girl").catch(() => 0);
+    const audioSaved = await precacheAudioClips(audioQueue.slice(0, 80), character ?? "girl").catch(() => 0);
     setDownloads((await offline.all<{ id: string; titleEn?: string; cachedAt: number }>("lessons")).map((r) => ({ id: r.id, title: r.titleEn, cachedAt: r.cachedAt })));
     setBusy(false);
     toast(
