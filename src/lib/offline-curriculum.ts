@@ -2,7 +2,7 @@
 
 import type { LessonContent } from "@/db/schema";
 import { allLessons } from "@/lib/curriculum";
-import { cacheLesson, cachedLesson, offline } from "@/lib/offline";
+import { cachedLesson, offline } from "@/lib/offline";
 
 export type OfflineLessonRecord = {
   id: number;
@@ -77,13 +77,14 @@ export async function syncLessonsForOffline(): Promise<number> {
     }
 
     const idToSlug: Record<string, string> = {};
-    let saved = 0;
+    const now = Date.now();
+    const records: Record<string, unknown>[] = [];
     for (const row of summaries) {
       const seed = SEED_MAP.get(row.slug);
       if (!seed) continue;
       idToSlug[String(row.id)] = row.slug;
-      await cacheLesson({
-        id: row.id,
+      records.push({
+        id: String(row.id),
         slug: row.slug,
         titleEn: row.titleEn,
         titleAr: row.titleAr,
@@ -94,9 +95,11 @@ export async function syncLessonsForOffline(): Promise<number> {
         objectives: row.objectives,
         content: seed.content,
         published: row.published,
+        cachedAt: now,
       });
-      saved++;
     }
+    await offline.putMany("lessons", records);
+    const saved = records.length;
 
     await offline.put("meta", {
       id: INDEX_KEY,

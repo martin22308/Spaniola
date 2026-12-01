@@ -205,7 +205,6 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
         </header>
         {!online && <div className="bg-amber-500 text-amber-950 text-center text-xs font-bold py-1.5">{pick("You're offline — downloaded lessons and saved vocabulary still work.", "أنت بدون اتصال — الدروس المحمّلة والمفردات المحفوظة تعمل.")}</div>}
-        {user?.isGuest && <div className="bg-indigo-600 text-white text-center text-xs py-1.5 px-3">{pick("Guest mode: progress is stored on this device only.", "وضع الضيف: التقدّم محفوظ على هذا الجهاز فقط.")} <Link href="/register" className="underline font-bold">{pick("Create account", "أنشئ حساباً")}</Link></div>}
         <main className="mx-auto max-w-[1180px] px-4 md:px-8 py-6 md:py-10 pb-28 md:pb-12">{children}</main>
       </div>
 

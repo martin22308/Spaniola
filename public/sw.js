@@ -1,33 +1,14 @@
-const CACHE = "martinto-v16";
+const CACHE = "martinto-v17";
 const SHELL = [
   "/",
   "/logo.jpg",
   "/login",
-  "/register",
-  "/app",
-  "/app/practice",
-  "/app/podcast",
   "/app/podcast/offline",
-  "/app/argentina",
-  "/app/speak",
   "/app/speak/offline",
-  "/app/plan",
-  "/app/learn",
   "/app/lesson/offline",
-  "/app/vocabulary",
-  "/app/translate",
-  "/app/conversation",
-  "/app/settings",
-  "/api/lessons",
   "/manifest.webmanifest",
   "/icon.svg",
   "/icon-192.png",
-  "/icon-512.png",
-  "/apple-touch-icon.png",
-  "/characters/mateo-ar.jpg",
-  "/characters/camila-ar.jpg",
-  "/maps/argentina-anime.jpg",
-  "/maps/argentina-3d-relief.jpg",
 ];
 
 async function precacheShellAndAssets(cache) {

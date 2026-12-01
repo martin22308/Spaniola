@@ -124,7 +124,7 @@ export function PlanView() {
         <h1 className="text-3xl md:text-[2.4rem] font-black mt-2 tracking-tight">{pick("From A1 to C2 in five months.", "من A1 إلى C2 في خمسة شهور.")}</h1>
         <p className="muted text-sm mt-2 max-w-2xl leading-relaxed">{pick("One focused day at a time: a lesson when it's due, a daily conversation, and spaced retrieval review. 150 days, 90 lessons, six levels.", "يوم واحد مركّز في كل مرة: درس في موعده، ومحادثة يومية، ومراجعة متباعدة. ١٥٠ يومًا، ٩٠ درسًا، ستة مستويات.")}</p>
       </div>
-      {!data.signedIn && <Link href="/register" className="btn btn-primary">{pick("Save this plan", "احفظ هذه الخطة")}</Link>}
+      {!data.signedIn && <Link href="/login" className="btn btn-primary">{pick("Sign in", "تسجيل الدخول")}</Link>}
     </div>
 
     <section className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#241c5e] via-[#3730a3] to-[#5b21b6] text-white p-6 md:p-9 shadow-[0_22px_60px_-38px_rgba(45,32,120,.9)]">

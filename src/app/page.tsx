@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { BookOpen, Cloud, Compass, Languages, MessageCircle, TrendingUp } from "lucide-react";
-import { DemoButton } from "@/components/AuthActions";
 import { Tilt3D } from "@/components/Tilt3D";
 import { allLessons, dailyWord, levels } from "@/lib/curriculum";
 
@@ -35,11 +34,8 @@ export default function HomePage() {
             <h1 className="mt-5 text-[clamp(2.7rem,6vw,4.6rem)] font-black leading-[1.03] tracking-tight">Spanish that<br /><span className="gradient-text">stays with you.</span></h1>
             <p className="mt-5 text-lg muted max-w-lg leading-relaxed">A premium, offline-first learning path from your first «hola» to confident conversation — built for Arabic and English speakers.</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/register" className="btn btn-primary !px-7 !py-3">Start learning free →</Link>
-              <DemoButton label="Explore the demo" />
-              <Link href="/app" className="btn btn-ghost !px-6 !py-3">Guest mode</Link>
+              <Link href="/login" className="btn btn-primary !px-7 !py-3">Sign in →</Link>
             </div>
-            <p className="mt-4 text-xs muted">Demo account: <b>demo@lingua.app</b> / <b>demo1234</b> · Admin: <b>admin@lingua.app</b> / <b>admin1234</b></p>
           </div>
           <div className="relative pop">
             <div className="orbit-glow absolute -inset-6 bg-gradient-to-br from-indigo-400/25 to-orange-300/25 blur-3xl rounded-full" />
@@ -90,7 +86,7 @@ export default function HomePage() {
         <section className="mx-auto max-w-6xl px-5 py-14 text-center">
           <h2 className="text-3xl md:text-5xl font-black mb-4">Your first conversation<br />starts today.</h2>
           <p className="muted mb-7">No credit card. No pressure. Just twelve minutes to your first real Spanish sentence.</p>
-          <Link href="/register" className="btn btn-primary !px-8 !py-3">Create your free account →</Link>
+          <Link href="/login" className="btn btn-primary !px-8 !py-3">Sign in to start →</Link>
         </section>
       </main>
       <footer className="border-t border-[var(--border)] py-8 text-center text-xs muted px-5">

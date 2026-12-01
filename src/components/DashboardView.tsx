@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useApp } from "@/components/Providers";
-import { DemoButton } from "@/components/AuthActions";
 import { Tilt3D } from "@/components/Tilt3D";
 import { speakText, unlockSpeech } from "@/lib/speech";
 import { ArrowRight, Brain, Clock3, Sparkles } from "lucide-react";
@@ -58,9 +57,8 @@ export function DashboardView({ user, stats, activities, badges, nextLesson, rec
     </div>
 
     {!user && <div className="card p-5 flex flex-wrap items-center gap-4 border-indigo-400/40 bg-indigo-500/5">
-      <div className="flex-1"><div className="font-bold">{pick("You're in guest mode", "أنت في وضع الضيف")}</div><p className="text-sm muted">{pick("Sign in to sync your progress across devices and unlock the full dashboard.", "سجّل الدخول لمزامنة تقدّمك عبر الأجهزة وفتح اللوحة الكاملة.")}</p></div>
-      <DemoButton label={pick("Try the demo account", "جرّب الحساب التجريبي")} />
-      <Link href="/register" className="btn btn-primary">{pick("Create account", "إنشاء حساب")}</Link>
+      <div className="flex-1"><div className="font-bold">{pick("Sign in required", "تسجيل الدخول مطلوب")}</div><p className="text-sm muted">{pick("Sign in to sync your progress across devices and unlock the full dashboard.", "سجّل الدخول لمزامنة تقدّمك عبر الأجهزة وفتح اللوحة الكاملة.")}</p></div>
+      <Link href="/login" className="btn btn-primary">{pick("Sign in", "تسجيل الدخول")}</Link>
     </div>}
 
     <Tilt3D intensity={5}>

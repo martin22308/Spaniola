@@ -1,4 +1,5 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { and, eq, gt } from "drizzle-orm";
 import { db } from "@/db";
@@ -45,7 +46,7 @@ export async function destroySession() {
 
 export type CurrentUser = typeof users.$inferSelect;
 
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   try {
     const jar = await cookies();
     const token = jar.get(SESSION_COOKIE)?.value;
@@ -58,7 +59,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   } catch {
     return null;
   }
-}
+});
 
 export function publicUser(user: CurrentUser) {
   return {

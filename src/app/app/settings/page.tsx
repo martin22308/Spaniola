@@ -221,8 +221,8 @@ export default function SettingsPage() {
     </section>
 
     <section className="card p-6 flex flex-wrap items-center justify-between gap-4">
-      <div><h2 className="font-black">{pick("Account", "الحساب")}</h2><p className="text-sm muted">{user ? `${user.name} · ${user.email}` : pick("Guest mode", "وضع الضيف")}</p></div>
-      {user ? <button onClick={logout} className="btn btn-ghost">{pick("Sign out", "تسجيل الخروج")}</button> : <a href="/register" className="btn btn-primary">{pick("Create account", "إنشاء حساب")}</a>}
+      <div><h2 className="font-black">{pick("Account", "الحساب")}</h2><p className="text-sm muted">{user ? `${user.name} · ${user.email}` : ""}</p></div>
+      {user ? <button onClick={logout} className="btn btn-ghost">{pick("Sign out", "تسجيل الخروج")}</button> : <a href="/login" className="btn btn-primary">{pick("Sign in", "تسجيل الدخول")}</a>}
     </section>
 
     {confirmClear && <div className="fixed inset-0 z-[90] bg-black/50 grid place-items-center p-4" onClick={() => setConfirmClear(false)}>

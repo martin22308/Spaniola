@@ -33,6 +33,18 @@ async function tx<T>(store: StoreName, mode: IDBTransactionMode, run: (s: IDBObj
 
 export const offline = {
   async put(store: StoreName, value: Record<string, unknown>) { return tx(store, "readwrite", (s) => s.put(value)); },
+  async putMany(store: StoreName, values: Record<string, unknown>[]) {
+    if (!values.length) return;
+    const db = await openDb();
+    return new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction(store, "readwrite");
+      const objectStore = transaction.objectStore(store);
+      for (const value of values) objectStore.put(value);
+      transaction.oncomplete = () => { db.close(); resolve(); };
+      transaction.onabort = () => { db.close(); reject(transaction.error ?? new Error("Offline transaction aborted")); };
+      transaction.onerror = () => { db.close(); reject(transaction.error ?? new Error("Offline transaction failed")); };
+    });
+  },
   async get<T>(store: StoreName, id: string): Promise<T | undefined> {
     return (await tx<T | undefined>(store, "readonly", (s) => s.get(id))) as T | undefined;
   },

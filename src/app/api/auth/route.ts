@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, hasConfiguredDatabase } from "@/db";
 import { users } from "@/db/schema";
-import { createSession, destroySession, getCurrentUser, hashPassword, publicUser, verifyPassword } from "@/lib/auth";
+import { createSession, destroySession, getCurrentUser, publicUser, verifyPassword } from "@/lib/auth";
 import { ensureSeeded } from "@/lib/seed";
 
 export const dynamic = "force-dynamic";
@@ -15,9 +15,16 @@ export async function POST(request: Request) {
   try {
     await ensureSeeded();
   } catch (err: any) {
+    const detail = err?.cause?.message || err?.message || "Could not connect to PostgreSQL";
     console.error("Database connection error in /api/auth:", err);
+    if (!hasConfiguredDatabase()) {
+      return Response.json(
+        { error: "Database not configured. Add DATABASE_URL or POSTGRES_URL in your hosting Environment Variables (e.g. Neon / Supabase / Vercel Postgres)." },
+        { status: 500 }
+      );
+    }
     return Response.json(
-      { error: `Database error: ${err?.message || "Could not connect to PostgreSQL"}. Please check your database password in .env.` },
+      { error: `Database error: ${detail}` },
       { status: 500 }
     );
   }
@@ -28,35 +35,12 @@ export async function POST(request: Request) {
       await destroySession();
       return Response.json({ ok: true });
     }
-    if (action === "guest") {
-      const id = Math.random().toString(36).slice(2, 10);
-      const [user] = await db.insert(users).values({
-        email: `guest-${id}@lingua.local`, passwordHash: null, name: "Guest learner",
-        isGuest: true, nativeLang: body.nativeLang === "ar" ? "ar" : "en", avatar: "👋",
-      }).returning();
-      await createSession(user.id);
-      return Response.json({ user: publicUser(user) });
-    }
-    if (action === "demo") {
-      const [user] = await db.select().from(users).where(eq(users.email, "demo@lingua.app")).limit(1);
-      if (!user) return Response.json({ error: "Demo account is being prepared. Try again." }, { status: 503 });
-      await createSession(user.id);
-      return Response.json({ user: publicUser(user) });
+    if (action === "guest" || action === "register" || action === "demo") {
+      return Response.json({ error: "Registration and guest mode are disabled." }, { status: 403 });
     }
     const email = (body.email ?? "").trim().toLowerCase();
     const password = body.password ?? "";
     if (!email.includes("@") || email.length > 180) return Response.json({ error: "Enter a valid email address." }, { status: 400 });
-    if (action === "register") {
-      if (password.length < 8) return Response.json({ error: "Password must be at least 8 characters." }, { status: 400 });
-      const exists = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
-      if (exists.length) return Response.json({ error: "An account with this email already exists." }, { status: 409 });
-      const [user] = await db.insert(users).values({
-        email, passwordHash: hashPassword(password), name: (body.name ?? "").trim() || email.split("@")[0],
-        nativeLang: body.nativeLang === "ar" ? "ar" : "en",
-      }).returning();
-      await createSession(user.id);
-      return Response.json({ user: publicUser(user) });
-    }
     if (action === "login") {
       const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
       if (!user || !user.passwordHash || !verifyPassword(password, user.passwordHash)) {

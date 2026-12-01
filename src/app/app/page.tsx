@@ -14,8 +14,7 @@ export const dynamic = "force-dynamic";
 const offsetDay = (offset: number) => dayKey(new Date(Date.now() + offset * 86400000));
 
 export default async function DashboardPage() {
-  await ensureSeeded();
-  const user = await getCurrentUser();
+  const [, user] = await Promise.all([ensureSeeded(), getCurrentUser()]);
   const lessonRows = await db
     .select({ id: lessons.id, slug: lessons.slug, titleEn: lessons.titleEn, titleAr: lessons.titleAr, summaryEn: lessons.summaryEn, summaryAr: lessons.summaryAr, cefr: lessons.cefr, minutes: lessons.minutes, orderIndex: lessons.orderIndex, published: lessons.published, unitTitleEn: units.titleEn })
     .from(lessons)

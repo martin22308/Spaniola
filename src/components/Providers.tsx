@@ -3,7 +3,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { getSavedCharacter, saveCharacterChoice, type CharacterId } from "@/lib/character";
 import { flushOutbox, registerServiceWorker } from "@/lib/offline";
-import { syncLessonsForOffline } from "@/lib/offline-curriculum";
 
 type User = {
   id: number;
@@ -70,7 +69,11 @@ export function Providers({ children, initialUser }: { children: ReactNode; init
   }, [initialUser?.nativeLang]);
 
   useEffect(() => {
-    void syncLessonsForOffline();
+    if (typeof window === "undefined" || !window.location.pathname.startsWith("/app")) return;
+    const timer = window.setTimeout(() => {
+      void import("@/lib/offline-curriculum").then((m) => m.syncLessonsForOffline()).catch(() => undefined);
+    }, 1500);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {

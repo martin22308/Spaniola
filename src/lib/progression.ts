@@ -37,7 +37,7 @@ export function computeCefrUnlockMap(
     const levelLessons = lessons.filter((l) => l.cefr === cefr && l.published !== false);
     const totalCount = levelLessons.length;
     const doneCount = levelLessons.filter((l) => Boolean(l.completed) || extra.has(l.id)).length;
-    const unlocked: boolean = cefr === "A0" || cefr === "A1" ? true : prevCompleted;
+    const unlocked = true;
     const completed: boolean = totalCount > 0 ? doneCount >= totalCount : unlocked;
 
     map[cefr] = {
@@ -85,7 +85,7 @@ export function computeRioplatensePhaseUnlocks(
     for (let d = phase.fromDay; d <= phase.toDay; d++) {
       if (doneSet.has(d)) doneCount++;
     }
-    const unlocked: boolean = prevCompleted;
+    const unlocked = true;
     const completed: boolean = doneCount >= requiredCount;
 
     result[phase.id] = {
@@ -104,30 +104,14 @@ export function computeRioplatensePhaseUnlocks(
   return result;
 }
 
-export function maxUnlockedRioplatenseDay(completedQuests: number[]): number {
-  const unlocks = computeRioplatensePhaseUnlocks(completedQuests);
-  let maxDay = 35;
-  for (const phase of RIOPLATENSE_PHASES) {
-    if (unlocks[phase.id].unlocked) {
-      maxDay = Math.max(maxDay, phase.toDay);
-    }
-  }
-  return maxDay;
+export function maxUnlockedRioplatenseDay(_completedQuests: number[]): number {
+  return 150;
 }
 
 export function getPodcastUnlockState(
   episodeId: string,
-  masteredIds: string[],
+  _masteredIds: string[],
 ): { unlocked: boolean; prerequisiteEpisodeId: string | null; prerequisiteNumber: number | null } {
-  const idx = PODCAST_EPISODES.findIndex((e) => e.id === episodeId);
-  if (idx <= 0) {
-    return { unlocked: true, prerequisiteEpisodeId: null, prerequisiteNumber: null };
-  }
-  const prev = PODCAST_EPISODES[idx - 1];
-  const unlocked = masteredIds.includes(prev.id);
-  return {
-    unlocked,
-    prerequisiteEpisodeId: unlocked ? null : prev.id,
-    prerequisiteNumber: unlocked ? null : prev.number,
-  };
+  void episodeId;
+  return { unlocked: true, prerequisiteEpisodeId: null, prerequisiteNumber: null };
 }

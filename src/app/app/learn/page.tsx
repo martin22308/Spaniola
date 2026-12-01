@@ -8,8 +8,7 @@ import { LearnView } from "@/components/LearnView";
 export const dynamic = "force-dynamic";
 
 export default async function LearnPage() {
-  await ensureSeeded();
-  const user = await getCurrentUser();
+  const [, user] = await Promise.all([ensureSeeded(), getCurrentUser()]);
   const [levelRows, unitRows, lessonRows, packages] = await Promise.all([
     db.select().from(levels).orderBy(asc(levels.orderIndex)),
     db.select().from(units).orderBy(asc(units.orderIndex)),
