@@ -37,7 +37,7 @@ export function LessonPlayer({ lesson: initialLesson }: { lesson?: Lesson }) {
   const [hint, setHint] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
   const [results, setResults] = useState<{ exercise: Exercise; ok: boolean; given: string }[]>([]);
-  const [start] = useState(Date.now());
+  const [start] = useState(() => Date.now());
   const [savingWord, setSavingWord] = useState<string | null>(null);
   const [levelGate, setLevelGate] = useState<LevelUnlockInfo | null>(null);
   const [grammarAnswers, setGrammarAnswers] = useState<Record<number, number>>({});
@@ -54,7 +54,7 @@ export function LessonPlayer({ lesson: initialLesson }: { lesson?: Lesson }) {
         if (loaded) setLesson(loaded);
       }).catch(() => undefined);
     } else if (initialLesson) {
-      setLesson(initialLesson);
+      void Promise.resolve().then(() => setLesson(initialLesson));
     }
   }, [pathname, initialLesson]);
 
@@ -146,7 +146,15 @@ export function LessonPlayer({ lesson: initialLesson }: { lesson?: Lesson }) {
     setIndex(index + 1); setAnswer(""); setOrderIndices([]); setChecked(false); setRight(false); setHint(false);
   }
 
-  const shuffled = useMemo(() => (current?.type === "match" ? [...current.pairs].map((p) => p.right).sort(() => Math.random() - 0.5) : []), [current]);
+  const shuffled = useMemo(() => {
+    if (current?.type !== "match") return [];
+    const scoreText = (s: string) => {
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+      return h;
+    };
+    return [...current.pairs].map((p) => p.right).sort((a, b) => scoreText(current.id + a) - scoreText(current.id + b));
+  }, [current]);
 
   if (!lesson) {
     return <div className="max-w-3xl mx-auto space-y-4"><div className="skeleton h-10 w-64" /><div className="skeleton h-52 w-full rounded-3xl" /></div>;

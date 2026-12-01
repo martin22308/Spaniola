@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useApp } from "@/components/Providers";
 import { scheduleReview } from "@/lib/learning";
 import { offline, queueEvent } from "@/lib/offline";
@@ -23,7 +23,7 @@ export default function VocabularyPage() {
   const [revealed, setRevealed] = useState(false);
   const [reviewIndex, setReviewIndex] = useState(0);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     const cardsKey = `vocab-cards:${user?.id ?? "guest"}`;
     if (online && user) {
@@ -58,8 +58,10 @@ export default function VocabularyPage() {
       setCards(dueFromWords);
     }
     setLoading(false);
-  }
-  useEffect(() => { load(); }, [online, user?.id]);
+  }, [online, user]);
+  useEffect(() => {
+    void Promise.resolve().then(() => load());
+  }, [load]);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();

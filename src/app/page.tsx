@@ -45,7 +45,7 @@ export default function HomePage() {
             <div className="orbit-glow absolute -inset-6 bg-gradient-to-br from-indigo-400/25 to-orange-300/25 blur-3xl rounded-full" />
             <Tilt3D intensity={10} className="float-3d">
               <div className="relative card p-6">
-                <div className="flex items-center justify-between mb-5"><div><div className="text-xs muted uppercase tracking-widest">Today's plan</div><div className="font-bold text-lg">A1 · First steps</div></div><span className="chip">🔥 12 day streak</span></div>
+                <div className="flex items-center justify-between mb-5"><div><div className="text-xs muted uppercase tracking-widest">Today&apos;s plan</div><div className="font-bold text-lg">A1 · First steps</div></div><span className="chip">🔥 12 day streak</span></div>
                 <div className="progress-track mb-6"><div className="progress-fill" style={{ width: "68%" }} /></div>
                 <div className="grid grid-cols-3 gap-3 mb-5">
                   {[["4/6", "Lessons"], ["86%", "Accuracy"], ["28m", "Study"]].map(([v, k]) => <div key={k} className="soft rounded-2xl p-3 text-center"><div className="text-xl font-black">{v}</div><div className="text-[10px] muted uppercase">{k}</div></div>)}

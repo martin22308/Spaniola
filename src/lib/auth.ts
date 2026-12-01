@@ -46,14 +46,18 @@ export async function destroySession() {
 export type CurrentUser = typeof users.$inferSelect;
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
-  const jar = await cookies();
-  const token = jar.get(SESSION_COOKIE)?.value;
-  if (!token) return null;
-  const id = createHash("sha256").update(token).digest("hex");
-  const rows = await db.select({ user: users }).from(sessions)
-    .innerJoin(users, eq(users.id, sessions.userId))
-    .where(and(eq(sessions.id, id), gt(sessions.expiresAt, new Date()))).limit(1);
-  return rows[0]?.user ?? null;
+  try {
+    const jar = await cookies();
+    const token = jar.get(SESSION_COOKIE)?.value;
+    if (!token) return null;
+    const id = createHash("sha256").update(token).digest("hex");
+    const rows = await db.select({ user: users }).from(sessions)
+      .innerJoin(users, eq(users.id, sessions.userId))
+      .where(and(eq(sessions.id, id), gt(sessions.expiresAt, new Date()))).limit(1);
+    return rows[0]?.user ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function publicUser(user: CurrentUser) {

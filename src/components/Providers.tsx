@@ -50,15 +50,17 @@ export function Providers({ children, initialUser }: { children: ReactNode; init
   useEffect(() => {
     const savedTheme = localStorage.getItem("lingua-theme") as "light" | "dark" | null;
     const savedLang = localStorage.getItem("lingua-lang") as "en" | "ar" | null;
-    setCharacterState(getSavedCharacter());
     const initial = savedTheme ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    setTheme(initial);
     document.documentElement.dataset.theme = initial;
     const language: "en" | "ar" = savedLang ?? (initialUser?.nativeLang === "ar" ? "ar" : "en");
-    setLangState(language);
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-    setOnline(navigator.onLine);
+    void Promise.resolve().then(() => {
+      setCharacterState(getSavedCharacter());
+      setTheme(initial);
+      setLangState(language);
+      setOnline(navigator.onLine);
+    });
     registerServiceWorker();
     const on = () => setOnline(true);
     const off = () => setOnline(false);

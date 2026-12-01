@@ -23,21 +23,23 @@ export function ConversationPlayer({ id: initialId }: { id?: string }) {
   const [resolvedId, setResolvedId] = useState(initialId ?? "");
 
   useEffect(() => {
-    const currentPath = typeof window !== "undefined" ? window.location.pathname : pathname ?? "";
-    const match = currentPath.match(/\/app\/speak\/([^/]+)/);
-    const seg = match?.[1];
-    if (seg && seg !== "offline") {
-      setResolvedId(decodeURIComponent(seg));
-      return;
-    }
-    if (typeof window !== "undefined") {
-      const q = new URLSearchParams(window.location.search).get("id");
-      if (q) {
-        setResolvedId(q);
+    void Promise.resolve().then(() => {
+      const currentPath = typeof window !== "undefined" ? window.location.pathname : pathname ?? "";
+      const match = currentPath.match(/\/app\/speak\/([^/]+)/);
+      const seg = match?.[1];
+      if (seg && seg !== "offline") {
+        setResolvedId(decodeURIComponent(seg));
         return;
       }
-    }
-    if (initialId) setResolvedId(initialId);
+      if (typeof window !== "undefined") {
+        const q = new URLSearchParams(window.location.search).get("id");
+        if (q) {
+          setResolvedId(q);
+          return;
+        }
+      }
+      if (initialId) setResolvedId(initialId);
+    });
   }, [pathname, initialId]);
 
   const conversation: Conversation | undefined = conversationById.get(resolvedId);
@@ -53,11 +55,12 @@ export function ConversationPlayer({ id: initialId }: { id?: string }) {
   const [save, setSave] = useState<SaveState>("idle");
   const [micAvailable, setMicAvailable] = useState(false);
   const [levelGate, setLevelGate] = useState<LevelUnlockInfo | null>(null);
+  const [elapsedMinutes, setElapsedMinutes] = useState(1);
   const startedAt = useRef(0);
 
   useEffect(() => {
     if (!conversation || conversation.level === "A1") {
-      setLevelGate(null);
+      void Promise.resolve().then(() => setLevelGate(null));
       return;
     }
     async function verifySpeakUnlock() {
@@ -110,14 +113,17 @@ export function ConversationPlayer({ id: initialId }: { id?: string }) {
     if (typeof window === "undefined") return;
     const Ctor = (window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike }).SpeechRecognition
       ?? (window as unknown as { webkitSpeechRecognition?: new () => SpeechRecognitionLike }).webkitSpeechRecognition;
-    if (!Ctor) { setMicAvailable(false); return; }
+    if (!Ctor) {
+      void Promise.resolve().then(() => setMicAvailable(false));
+      return;
+    }
     const instance = new Ctor();
     instance.lang = "es-ES"; instance.continuous = false; instance.interimResults = false;
     instance.onresult = (e) => { setReply(e.results[0][0].transcript); setListening(false); };
     instance.onend = () => setListening(false);
     instance.onerror = () => { setListening(false); toast(pick("Microphone unavailable — type your answer instead.", "الميكروفون غير متاح — اكتب إجابتك بدلاً من ذلك."), "error"); };
     recognition.current = instance;
-    setMicAvailable(true);
+    void Promise.resolve().then(() => setMicAvailable(true));
   }, [pick, toast]);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [step, checked, phase]);
@@ -164,6 +170,7 @@ export function ConversationPlayer({ id: initialId }: { id?: string }) {
   async function finish() {
     const day = dayKey(new Date());
     const turnsSpoken = results.length;
+    setElapsedMinutes(Math.max(1, Math.round((Date.now() - startedAt.current) / 60000)));
     setPhase("done"); setSave("saving");
     const payload = { conversationId: conversation!.id, day, score: percent, turnsSpoken };
     await offline.put("meta", { id: `speak:${conversation!.id}:${day}`, payload, cachedAt: Date.now() }).catch(() => undefined);
@@ -290,7 +297,7 @@ export function ConversationPlayer({ id: initialId }: { id?: string }) {
       <Link href="/app/speak" className="btn btn-ghost">{pick("Another situation", "موقف آخر")}</Link>
       <Link href="/app/plan" className="btn btn-outline"><Sparkles size={16} /> {pick("View 150-day plan", "خطة الـ150 يومًا")}</Link>
     </div>
-    <p className="text-xs muted">{pick(`You spoke ${results.length} turns in about ${Math.max(1, Math.round((Date.now() - startedAt.current) / 60000))} minutes.`, `تحدّثت ${results.length} دورًا في حوالي ${Math.max(1, Math.round((Date.now() - startedAt.current) / 60000))} دقيقة.`)}</p>
+    <p className="text-xs muted">{pick(`You spoke ${results.length} turns in about ${elapsedMinutes} minutes.`, `تحدّثت ${results.length} دورًا في حوالي ${elapsedMinutes} دقيقة.`)}</p>
   </div>;
 
   return <div className="max-w-3xl mx-auto space-y-4 pop">

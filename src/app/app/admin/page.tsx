@@ -17,12 +17,23 @@ export default function AdminPage() {
   const [form, setForm] = useState<Record<string, string>>({});
 
   async function load() {
-    setLoading(true);
     const res = await fetch(`/api/admin?entity=${tab}`);
     if (res.status === 403) { setError(pick("Admin access required.", "صلاحية المدير مطلوبة.")); setLoading(false); return; }
     const json = await res.json(); setData(json); setError(""); setLoading(false);
   }
-  useEffect(() => { load(); }, [tab]);
+  useEffect(() => {
+    let active = true;
+    async function fetchTab() {
+      const res = await fetch(`/api/admin?entity=${tab}`);
+      if (!active) return;
+      if (res.status === 403) { setError(pick("Admin access required.", "صلاحية المدير مطلوبة.")); setLoading(false); return; }
+      const json = await res.json();
+      if (!active) return;
+      setData(json); setError(""); setLoading(false);
+    }
+    void fetchTab();
+    return () => { active = false; };
+  }, [tab, pick]);
 
   async function api(method: string, body: unknown) {
     const res = await fetch("/api/admin", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -44,7 +55,7 @@ export default function AdminPage() {
   return <div className="space-y-6 pop">
     <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm muted font-semibold">{pick("Content & people", "المحتوى والأشخاص")}</p><h1 className="text-3xl md:text-4xl font-black mt-1">{pick("Admin console", "لوحة الإدارة")}</h1></div><span className="chip">🔒 {pick("Role protected", "محمية بالصلاحية")}</span></div>
     {error ? <div className="card p-8 text-center"><div className="text-5xl mb-3">⛔</div><h2 className="font-black">{error}</h2><p className="text-sm muted mt-2">{pick("Sign in with admin@lingua.app / admin1234 to manage content.", "سجّل الدخول بـ admin@lingua.app / admin1234 لإدارة المحتوى.")}</p></div> : <>
-      <div className="flex gap-2 overflow-x-auto pb-2">{tabs.map((t) => <button key={t} onClick={() => setTab(t)} className={`shrink-0 rounded-xl px-4 py-2 text-xs font-bold ${tab === t ? "bg-[var(--brand)] text-white" : "card"}`}>{t}</button>)}</div>
+      <div className="flex gap-2 overflow-x-auto pb-2">{tabs.map((t) => <button key={t} onClick={() => { setLoading(true); setTab(t); }} className={`shrink-0 rounded-xl px-4 py-2 text-xs font-bold ${tab === t ? "bg-[var(--brand)] text-white" : "card"}`}>{t}</button>)}</div>
 
       {loading ? <div className="skeleton h-64 rounded-2xl" /> : <>
         {tab === "overview" && <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">

@@ -28,26 +28,28 @@ export default function SettingsPage() {
   const [ttsEngine, setTtsEngine] = useState<TtsEnginePreference>("auto");
 
   useEffect(() => {
-    const savedTarget = typeof window !== "undefined" ? localStorage.getItem("martinto:target-level") : null;
-    const savedGoal = typeof window !== "undefined" ? localStorage.getItem("martinto:goal") : null;
-    if (user) {
-      setProfile({
-        name: user.name ?? "",
-        goal: user.goal || savedGoal || "conversation",
-        targetLevel: user.targetLevel || savedTarget || "B2",
-        nativeLang: user.nativeLang ?? "en",
-      });
-    } else {
-      setProfile((prev) => ({
-        ...prev,
-        goal: savedGoal || prev.goal,
-        targetLevel: savedTarget || prev.targetLevel,
-      }));
-    }
+    void Promise.resolve().then(() => {
+      const savedTarget = typeof window !== "undefined" ? localStorage.getItem("martinto:target-level") : null;
+      const savedGoal = typeof window !== "undefined" ? localStorage.getItem("martinto:goal") : null;
+      if (user) {
+        setProfile({
+          name: user.name ?? "",
+          goal: user.goal || savedGoal || "conversation",
+          targetLevel: user.targetLevel || savedTarget || "B2",
+          nativeLang: user.nativeLang ?? "en",
+        });
+      } else {
+        setProfile((prev) => ({
+          ...prev,
+          goal: savedGoal || prev.goal,
+          targetLevel: savedTarget || prev.targetLevel,
+        }));
+      }
+      setTtsEngine(getPreferredTtsEngine());
+    });
     offline.all<{ id: string; titleEn?: string; cachedAt: number }>("lessons").then((rows) => setDownloads(rows.map((r) => ({ id: r.id, title: r.titleEn, cachedAt: r.cachedAt }))));
-    setTtsEngine(getPreferredTtsEngine());
     void fetchTtsStatus(true).then(setTtsStatus);
-  }, [user?.id, user?.targetLevel, user?.goal, user?.name, user?.nativeLang]);
+  }, [user]);
 
   async function saveProfile(e: React.FormEvent) {
     e.preventDefault(); setBusy(true);

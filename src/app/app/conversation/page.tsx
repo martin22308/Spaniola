@@ -10,6 +10,23 @@ import { ruleReply, tutorOpening, type TutorMessage } from "@/lib/tutor";
 type Message = TutorMessage;
 type Conversation = { id: number; scenario: string; level: string; mode: string; title: string; messages: Message[] };
 
+async function persistLocalChat(userId: number | undefined, conv: Conversation) {
+  await offline.put("meta", { id: `chat:${userId ?? "guest"}:${conv.id}`, conversation: conv, cachedAt: Date.now() }).catch(() => undefined);
+}
+
+function buildOfflineConversation(scenarioId: string, level: string, lang: "en" | "ar"): Conversation {
+  const scenario = scenarios.find((s) => s.id === scenarioId) ?? scenarios[0];
+  const initial = tutorOpening[scenario.id] ?? { es: "¡Hola! Empecemos.", ar: "مرحباً! لنبدأ.", en: "Hello! Let's start." };
+  return {
+    id: -Date.now(),
+    scenario: scenario.id,
+    level,
+    mode: "rule-based-offline",
+    title: lang === "ar" ? scenario.titleAr : scenario.titleEn,
+    messages: [{ role: "tutor", text: initial.es, translation: lang === "ar" ? initial.ar : initial.en, at: new Date().toISOString() }],
+  };
+}
+
 export default function ConversationPage() {
   const { pick, lang, online, toast, user } = useApp();
   const [conversation, setConversation] = useState<Conversation | null>(null);
@@ -34,20 +51,11 @@ export default function ConversationPage() {
   }, []);
 
   async function saveLocalChat(conv: Conversation) {
-    await offline.put("meta", { id: `chat:${user?.id ?? "guest"}:${conv.id}`, conversation: conv, cachedAt: Date.now() }).catch(() => undefined);
+    await persistLocalChat(user?.id, conv);
   }
 
   function createOfflineConversation(scenarioId: string): Conversation {
-    const scenario = scenarios.find((s) => s.id === scenarioId) ?? scenarios[0];
-    const initial = tutorOpening[scenario.id] ?? { es: "¡Hola! Empecemos.", ar: "مرحباً! لنبدأ.", en: "Hello! Let's start." };
-    return {
-      id: -Date.now(),
-      scenario: scenario.id,
-      level,
-      mode: "rule-based-offline",
-      title: lang === "ar" ? scenario.titleAr : scenario.titleEn,
-      messages: [{ role: "tutor", text: initial.es, translation: lang === "ar" ? initial.ar : initial.en, at: new Date().toISOString() }],
-    };
+    return buildOfflineConversation(scenarioId, level, lang);
   }
 
   async function startScenario(id: string) {

@@ -59,15 +59,17 @@ export function PodcastPlayer({ id }: { id?: string }) {
   }, []);
 
   useEffect(() => {
-    if (id) {
-      setResolvedId(id);
-      return;
-    }
-    if (typeof window !== "undefined") {
-      const segs = window.location.pathname.split("/").filter(Boolean);
-      const last = segs[segs.length - 1] ?? "";
-      setResolvedId(last && last !== "offline" ? last : PODCAST_EPISODES[0].id);
-    }
+    void Promise.resolve().then(() => {
+      if (id) {
+        setResolvedId(id);
+        return;
+      }
+      if (typeof window !== "undefined") {
+        const segs = window.location.pathname.split("/").filter(Boolean);
+        const last = segs[segs.length - 1] ?? "";
+        setResolvedId(last && last !== "offline" ? last : PODCAST_EPISODES[0].id);
+      }
+    });
   }, [id]);
 
   useEffect(() => {

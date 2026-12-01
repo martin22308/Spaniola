@@ -58,7 +58,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { user, setUser, theme, toggleTheme, lang, setLang, character, online, syncNow, pick, toast } = useApp();
   const [menu, setMenu] = useState(false);
-  useEffect(() => setMenu(false), [pathname]);
+  useEffect(() => {
+    void Promise.resolve().then(() => setMenu(false));
+  }, [pathname]);
 
   const current = [...nav].sort((a, b) => b.href.length - a.href.length).find((n) => pathname === n.href || pathname.startsWith(`${n.href}/`)) ?? nav[0];
   const items: NavItem[] = [

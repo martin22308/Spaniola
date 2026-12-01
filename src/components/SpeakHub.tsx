@@ -25,7 +25,6 @@ export function SpeakHub() {
   const [unlockMap, setUnlockMap] = useState<Record<string, LevelUnlockInfo>>({});
 
   const loadProgress = useCallback(async () => {
-    setLoading(true);
     if (online) {
       try {
         const res = await fetch("/api/speak", { cache: "no-store" });
@@ -46,7 +45,9 @@ export function SpeakHub() {
     setLoading(false);
   }, [online]);
 
-  useEffect(() => { void loadProgress(); }, [loadProgress]);
+  useEffect(() => {
+    void Promise.resolve().then(() => loadProgress());
+  }, [loadProgress]);
 
   useEffect(() => {
     async function loadUnlocks() {

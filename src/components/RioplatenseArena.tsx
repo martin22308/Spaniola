@@ -43,27 +43,29 @@ export function RioplatenseArena() {
   });
 
   useEffect(() => {
-    void loadGamificationState().then(setState);
-    try {
-      const cachedPlan = window.localStorage.getItem("lingua:plan:v1");
-      if (cachedPlan) {
-        const parsed = JSON.parse(cachedPlan) as { currentDay?: number; summary?: { currentDay?: number } };
-        const day = parsed.currentDay ?? parsed.summary?.currentDay ?? 1;
-        if (typeof day === "number" && day >= 1 && day <= 150) setSelectedDay(day);
+    void loadGamificationState().then((loaded) => {
+      setState(loaded);
+      try {
+        const cachedPlan = window.localStorage.getItem("lingua:plan:v1");
+        if (cachedPlan) {
+          const parsed = JSON.parse(cachedPlan) as { currentDay?: number; summary?: { currentDay?: number } };
+          const day = parsed.currentDay ?? parsed.summary?.currentDay ?? 1;
+          if (typeof day === "number" && day >= 1 && day <= 150) setSelectedDay(day);
+        }
+      } catch {
+        // Ignore missing cached plan day
       }
-    } catch {
-      // Ignore missing cached plan day
-    }
+    });
     const refreshVoices = () => setVoiceStatus(getSpanishVoiceStatus(true));
-    refreshVoices();
+    void Promise.resolve().then(refreshVoices);
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.onvoiceschanged = refreshVoices;
     }
   }, []);
 
   const quest = useMemo(() => getRioplatenseDay(selectedDay), [selectedDay]);
-  const completedQuests = state?.completedQuests ?? [];
-  const masteredPodcasts = state?.masteredPodcasts ?? [];
+  const completedQuests = useMemo(() => state?.completedQuests ?? [], [state?.completedQuests]);
+  const masteredPodcasts = useMemo(() => state?.masteredPodcasts ?? [], [state?.masteredPodcasts]);
   const planXp = state?.planXp ?? 0;
   const combo = state?.combo ?? 0;
   const rank = useMemo(() => rankForXp(planXp), [planXp]);

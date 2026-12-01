@@ -86,9 +86,11 @@ export function SmartPractice() {
   const finishing = useRef(false);
 
   useEffect(() => {
-    const value = Number(new URLSearchParams(window.location.search).get("lessonId"));
-    setFocusId(Number.isInteger(value) && value > 0 ? value : null);
-    setInitialized(true);
+    void Promise.resolve().then(() => {
+      const value = Number(new URLSearchParams(window.location.search).get("lessonId"));
+      setFocusId(Number.isInteger(value) && value > 0 ? value : null);
+      setInitialized(true);
+    });
   }, []);
 
   const load = useCallback(async () => {

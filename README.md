@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Lingua — Premium Spanish learning platform
 
 Lingua is a full-stack, offline-first Spanish learning application for **Arabic** and **English** speakers. It runs as a responsive Progressive Web App (installable on Android and iOS via "Add to Home Screen") with a single codebase. It is built on **Next.js App Router**, **PostgreSQL + Drizzle ORM**, and **IndexedDB** for offline storage.
@@ -101,6 +100,3 @@ Smart Practice is informed by evidence on spaced practice and retrieval practice
 - Set `OPENAI_API_KEY` only on the server; never prefix it with `NEXT_PUBLIC_`.
 - Serve over HTTPS so service workers and microphone access work on mobile.
 - Run `npx drizzle-kit push` (or generate migrations with drizzle-kit) during deployment.
-=======
-# SPANIOLA
->>>>>>> 8ed99ab88eb18f48d4c31697a3ee2b8563e24fa9

@@ -224,7 +224,7 @@ async function seedAll() {
     }
   }
   if (!demo.length) {
-    const [demoUser] = await db
+    const [insertedDemo] = await db
       .insert(users)
       .values({
         email: "demo@lingua.app",
@@ -240,7 +240,10 @@ async function seedAll() {
         lastStudyDate: dayKey(0),
         minutesStudied: 486,
       })
+      .onConflictDoNothing({ target: users.email })
       .returning({ id: users.id });
+    if (insertedDemo) {
+      const demoUser = insertedDemo;
     const lessonRows = await db
       .select()
       .from(lessons)
@@ -353,18 +356,22 @@ async function seedAll() {
         },
       ],
     });
+    }
   }
 
   const admin = await db.select().from(users).where(eq(users.email, "admin@lingua.app")).limit(1);
   if (!admin.length) {
-    await db.insert(users).values({
-      email: "admin@lingua.app",
-      passwordHash: hashPassword("admin1234"),
-      name: "Lingua Admin",
-      role: "admin",
-      nativeLang: "en",
-      avatar: "✨",
-    });
+    await db
+      .insert(users)
+      .values({
+        email: "admin@lingua.app",
+        passwordHash: hashPassword("admin1234"),
+        name: "Lingua Admin",
+        role: "admin",
+        nativeLang: "en",
+        avatar: "✨",
+      })
+      .onConflictDoNothing({ target: users.email });
   }
   await db.execute(sql`select 1`);
 }

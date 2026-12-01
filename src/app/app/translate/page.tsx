@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useApp } from "@/components/Providers";
 import { offline, queueEvent } from "@/lib/offline";
 import { translateOffline } from "@/lib/offline-dictionary";
@@ -8,6 +8,18 @@ import { speakText, unlockSpeech } from "@/lib/speech";
 
 type HistoryItem = { id: number; sourceLang: string; targetLang: string; sourceText: string; translatedText: string; favorite: boolean; createdAt: string };
 type Result = { translation: string; source: string; target: string; detected: boolean; provider: string; examples: string[] };
+
+async function cacheTranslationOffline(id: string | number | undefined, sourceLang: string, targetLang: string, sourceText: string, translatedText: string) {
+  await offline.put("translations", {
+    id: String(id ?? Date.now()),
+    sourceLang,
+    targetLang,
+    sourceText,
+    translatedText,
+    favorite: false,
+    createdAt: new Date().toISOString(),
+  }).catch(() => undefined);
+}
 
 const pairs = [
   { id: "ar-es", label: "العربية → Español", from: "ar", to: "es" },
@@ -29,10 +41,12 @@ export default function TranslatePage() {
   const selected = pairs.find((p) => p.id === pair) ?? pairs[0];
 
   useEffect(() => {
-    setPair((prev) => {
-      if (lang === "ar" && prev === "en-es") return "ar-es";
-      if (lang === "en" && prev === "ar-es") return "en-es";
-      return prev;
+    void Promise.resolve().then(() => {
+      setPair((prev) => {
+        if (lang === "ar" && prev === "en-es") return "ar-es";
+        if (lang === "en" && prev === "ar-es") return "en-es";
+        return prev;
+      });
     });
   }, [lang]);
 
@@ -43,7 +57,7 @@ export default function TranslatePage() {
         ? ["¡Hola! ¿Cómo estás?", "Quiero un café, por favor", "¿Dónde está el metro?", "¿Cuánto cuesta?", "Muchas gracias"]
         : ["Hello, how are you?", "I want a coffee, please", "Where is the metro?", "How much does it cost?", "Thank you very much"];
 
-  async function loadHistory() {
+  const loadHistory = useCallback(async () => {
     if (!online || !user) {
       const cached = await offline.all<HistoryItem>("translations");
       setHistory(cached.sort((a, b) => Number(b.id) - Number(a.id))); return;
@@ -57,17 +71,13 @@ export default function TranslatePage() {
       const cached = await offline.all<HistoryItem>("translations");
       setHistory(cached.sort((a, b) => Number(b.id) - Number(a.id)));
     }
-  }
-  useEffect(() => { loadHistory(); }, [online, user]);
+  }, [online, user]);
 
   useEffect(() => {
-    if (text.trim().length < 2) return;
-    const timer = setTimeout(() => translate(), online ? 900 : 250);
-    return () => clearTimeout(timer);
-  }, [text, pair]);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    void Promise.resolve().then(() => loadHistory());
+  }, [loadHistory]);
 
-  async function translateLocal(query: string) {
+  const translateLocal = useCallback(async (query: string) => {
     const cached = await offline.all<HistoryItem & { sourceText: string }>("translations");
     const hit = cached.find((c) => c.sourceText.toLowerCase() === query.trim().toLowerCase());
     if (hit) {
@@ -79,13 +89,13 @@ export default function TranslatePage() {
     if (dictHit) {
       setResult(dictHit);
       setError("");
-      await offline.put("translations", { id: String(Date.now()), sourceLang: dictHit.source, targetLang: dictHit.target, sourceText: query, translatedText: dictHit.translation, favorite: false, createdAt: new Date().toISOString() }).catch(() => undefined);
+      await cacheTranslationOffline(undefined, dictHit.source, dictHit.target, query, dictHit.translation);
       return true;
     }
     return false;
-  }
+  }, [pick, selected.from, selected.to]);
 
-  async function translate() {
+  const translate = useCallback(async () => {
     if (!text.trim()) return;
     if (!online || !user) {
       const ok = await translateLocal(text);
@@ -105,15 +115,21 @@ export default function TranslatePage() {
         return;
       }
       setResult(data);
-      await offline.put("translations", { id: String(data.id ?? Date.now()), sourceLang: data.source, targetLang: data.target, sourceText: text, translatedText: data.translation, favorite: false, createdAt: new Date().toISOString() });
-      loadHistory();
+      await cacheTranslationOffline(data.id, data.source, data.target, text, data.translation);
+      void loadHistory();
     } catch {
       setBusy(false);
       if (!(await translateLocal(text))) {
         setError(pick("Could not reach live translation; not found in offline dictionary.", "تعذّر الاتصال بالترجمة المباشرة؛ غير موجود في القاموس المدمج."));
       }
     }
-  }
+  }, [loadHistory, online, pick, selected.from, selected.to, text, translateLocal, user]);
+
+  useEffect(() => {
+    if (text.trim().length < 2) return;
+    const timer = setTimeout(() => { void translate(); }, online ? 900 : 250);
+    return () => clearTimeout(timer);
+  }, [text, pair, online, translate]);
 
   const speak = (value: string, langCode: string) => {
     unlockSpeech();

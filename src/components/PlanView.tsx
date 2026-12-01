@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, CalendarDays, ChevronDown, Flag, LoaderCircle, MessageCircle, RefreshCw, Sparkles, Target, Trophy } from "lucide-react";
 import { useApp } from "@/components/Providers";
 import type { Cefr } from "@/lib/conversations";
@@ -47,6 +47,10 @@ const LEVEL_TINT: Record<Cefr, string> = {
 
 const taskIcon = (type: DayTask["type"]) => type === "lesson" ? <Target size={15} /> : type === "conversation" ? <MessageCircle size={15} /> : type === "milestone" ? <Trophy size={15} /> : <RefreshCw size={15} />;
 
+async function cachePlanMeta(id: string, data: PlanResponse) {
+  await offline.put("meta", { id, data, cachedAt: Date.now() }).catch(() => undefined);
+}
+
 export function PlanView() {
   const { pick, online, toast, user } = useApp();
   const [data, setData] = useState<PlanResponse | null>(null);
@@ -54,8 +58,7 @@ export function PlanView() {
   const [saving, setSaving] = useState(false);
   const [expanded, setExpanded] = useState<Cefr | null>(null);
 
-  async function load() {
-    setLoading(true);
+  const load = useCallback(async () => {
     const key = `plan:${user?.id ?? "guest"}`;
     if (navigator.onLine) {
       try {
@@ -63,7 +66,7 @@ export function PlanView() {
         if (res.ok) {
           const incoming = (await res.json()) as PlanResponse;
           setData(incoming);
-          await offline.put("meta", { id: key, data: incoming, cachedAt: Date.now() }).catch(() => undefined);
+          await cachePlanMeta(key, incoming);
           setLoading(false);
           return;
         }
@@ -72,8 +75,11 @@ export function PlanView() {
     const local = await buildOfflinePlan(user?.id);
     setData(local);
     setLoading(false);
-  }
-  useEffect(() => { void load(); }, [online, user?.id]);
+  }, [user?.id]);
+
+  useEffect(() => {
+    void Promise.resolve().then(() => load());
+  }, [load, online]);
 
   async function update(patch: Record<string, unknown>) {
     setSaving(true);
@@ -83,7 +89,7 @@ export function PlanView() {
         if (res.ok) {
           const updated = (await res.json()) as PlanResponse;
           setData(updated);
-          await offline.put("meta", { id: `plan:${user.id}`, data: updated, cachedAt: Date.now() }).catch(() => undefined);
+          await cachePlanMeta(`plan:${user.id}`, updated);
           setSaving(false);
           toast(pick("Plan updated", "تم تحديث الخطة"));
           return;
