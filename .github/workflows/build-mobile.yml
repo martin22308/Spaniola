@@ -70,6 +70,7 @@ jobs:
 
   build-ios:
     name: Build iOS Package (.ipa)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     steps:
       - name: Checkout repository
