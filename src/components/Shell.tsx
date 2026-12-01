@@ -53,16 +53,25 @@ const nav: NavItem[] = [
 /** Five primary destinations on mobile screens. */
 const mobileNav = [nav[0], nav[2], nav[3], nav[5], nav[6]];
 
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({
+  children,
+  offlineActiveHref,
+  onOfflineNavigate,
+}: {
+  children: ReactNode;
+  offlineActiveHref?: string;
+  onOfflineNavigate?: (href: string) => void;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, setUser, theme, toggleTheme, lang, setLang, character, online, syncNow, pick, toast } = useApp();
   const [menu, setMenu] = useState(false);
+  const activePath = offlineActiveHref ?? pathname;
   useEffect(() => {
     void Promise.resolve().then(() => setMenu(false));
-  }, [pathname]);
+  }, [pathname, offlineActiveHref]);
 
-  const current = [...nav].sort((a, b) => b.href.length - a.href.length).find((n) => pathname === n.href || pathname.startsWith(`${n.href}/`)) ?? nav[0];
+  const current = [...nav].sort((a, b) => b.href.length - a.href.length).find((n) => activePath === n.href || activePath.startsWith(`${n.href}/`)) ?? nav[0];
   const items: NavItem[] = [
     ...nav,
     ...(user?.role === "admin"
@@ -71,9 +80,20 @@ export function Shell({ children }: { children: ReactNode }) {
   ];
   const coach = character ? ARGENTINE_CHARACTERS[character] : null;
 
+  function handleNavClick(e: React.MouseEvent, href: string) {
+    if (!onOfflineNavigate) return;
+    e.preventDefault();
+    setMenu(false);
+    onOfflineNavigate(href.split("#")[0]);
+  }
+
   async function logout() {
-    await fetch("/api/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logout" }) });
-    setUser(null); router.push("/"); router.refresh();
+    await fetch("/api/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logout" }) }).catch(() => undefined);
+    setUser(null);
+    if (!onOfflineNavigate) {
+      router.push("/");
+      router.refresh();
+    }
   }
 
   return (
@@ -81,7 +101,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <CharacterSelector />
 
       <aside className="hidden md:flex fixed inset-y-0 start-0 w-[256px] flex-col border-e border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_94%,transparent)] backdrop-blur-xl z-40 px-4 py-6 overflow-y-auto">
-        <Link href="/app" className="flex items-center gap-3 px-2 mb-7 group">
+        <Link href="/app" onClick={(e) => handleNavClick(e, "/app")} className="flex items-center gap-3 px-2 mb-7 group">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo.jpg"
@@ -96,10 +116,10 @@ export function Shell({ children }: { children: ReactNode }) {
 
         <nav className="flex flex-col gap-1 flex-1">
           {items.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const active = activePath === item.href || activePath.startsWith(`${item.href}/`);
             const Icon = item.Icon;
             return (
-              <Link key={item.href} href={item.href} className={`nav-link ${active ? "active" : ""}`}>
+              <Link key={item.href} href={item.href} onClick={(e) => handleNavClick(e, item.href)} className={`nav-link ${active ? "active" : ""}`}>
                 <span className={`grid place-items-center w-7 h-7 rounded-xl shrink-0 ${item.tint}`}>
                   <Icon size={15} />
                 </span>
@@ -112,7 +132,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
 
         {coach && (
-          <Link href="/app/settings" className="card rounded-2xl p-3 mt-4 flex items-center gap-2.5 hover:border-[var(--brand)]">
+          <Link href="/app/settings" onClick={(e) => handleNavClick(e, "/app/settings")} className="card rounded-2xl p-3 mt-4 flex items-center gap-2.5 hover:border-[var(--brand)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={coach.image} alt={coach.name} className="w-10 h-10 rounded-xl object-cover shrink-0 border border-[var(--border)]" />
             <div className="min-w-0">
@@ -124,6 +144,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
         <Link
           href="/app/settings#mobile-app"
+          onClick={(e) => handleNavClick(e, "/app/settings")}
           className="nav-link mt-2 border border-dashed border-[var(--brand)]/35 bg-[var(--brand)]/5 hover:bg-[var(--brand)]/10"
         >
           <span className="grid place-items-center w-7 h-7 rounded-xl bg-indigo-500/15 text-[var(--brand)]">📱</span>
@@ -148,7 +169,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="flex-1 md:ms-[256px] min-w-0 max-w-full">
         <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-xl">
           <div className="mx-auto max-w-[1180px] px-3 sm:px-4 md:px-8 h-14 sm:h-16 flex items-center gap-2 sm:gap-3">
-            <Link href="/app" className="md:hidden inline-flex items-center gap-1.5 sm:gap-2 text-base sm:text-xl font-extrabold shrink-0">
+            <Link href="/app" onClick={(e) => handleNavClick(e, "/app")} className="md:hidden inline-flex items-center gap-1.5 sm:gap-2 text-base sm:text-xl font-extrabold shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo.jpg" alt="MARTINTO Logo" className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl object-cover border border-[var(--border)] shrink-0" />
               <span>MARTINTO<span className="text-[var(--accent)]">.</span></span>
@@ -165,7 +186,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 <span className="hidden sm:inline">{online ? pick("Online", "متصل") : pick("Offline", "بدون اتصال")}</span>
               </button>
               {user ? (
-                <Link href="/app/settings" className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] py-1 ps-1 pe-1 sm:pe-3 shrink-0">
+                <Link href="/app/settings" onClick={(e) => handleNavClick(e, "/app/settings")} className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] py-1 ps-1 pe-1 sm:pe-3 shrink-0">
                   {coach ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={coach.image} alt={coach.name} className="w-7 h-7 rounded-full object-cover" />
@@ -189,7 +210,7 @@ export function Shell({ children }: { children: ReactNode }) {
               {items.map((item) => {
                 const Icon = item.Icon;
                 return (
-                  <Link key={item.href} href={item.href} className={`nav-link !px-2.5 !py-2.5 min-w-0 ${pathname === item.href ? "active" : ""}`}>
+                  <Link key={item.href} href={item.href} onClick={(e) => handleNavClick(e, item.href)} className={`nav-link !px-2.5 !py-2.5 min-w-0 ${activePath === item.href ? "active" : ""}`}>
                     <Icon size={15} className="shrink-0" />
                     <span className="truncate text-xs sm:text-sm">{pick(item.en, item.ar)}</span>
                   </Link>
@@ -211,9 +232,9 @@ export function Shell({ children }: { children: ReactNode }) {
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] backdrop-blur-xl border-t border-[var(--border)] shadow-[0_-8px_28px_-14px_rgba(20,16,48,0.28)] grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
         {mobileNav.map((item) => {
           const Icon = item.Icon;
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const active = activePath === item.href || activePath.startsWith(`${item.href}/`);
           return (
-            <Link key={item.href} href={item.href} className={`flex flex-col items-center gap-0.5 py-2.5 px-1 min-w-0 text-[10px] font-semibold ${active ? "text-[var(--brand)]" : "muted"}`}>
+            <Link key={item.href} href={item.href} onClick={(e) => handleNavClick(e, item.href)} className={`flex flex-col items-center gap-0.5 py-2.5 px-1 min-w-0 text-[10px] font-semibold ${active ? "text-[var(--brand)]" : "muted"}`}>
               <Icon size={18} />
               <span className="truncate max-w-full">{pick(item.en.split(" ")[0], item.ar.split(" ")[0])}</span>
             </Link>

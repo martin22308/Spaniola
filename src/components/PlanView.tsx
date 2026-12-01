@@ -117,7 +117,7 @@ export function PlanView() {
   const finishDate = new Date(`${summary.projectedFinish}T00:00:00Z`).toLocaleDateString(pick("en-GB", "ar-EG"), { day: "numeric", month: "long", year: "numeric" });
   const overall = Math.round(((summary.currentDay - 1) / summary.totalDays) * 100);
 
-  return <div className="space-y-7 pop max-w-6xl mx-auto">
+  return <div className="space-y-7 pop max-w-6xl mx-auto min-w-0 overflow-x-clip">
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
         <div className="flex items-center gap-2 text-xs font-black tracking-[.16em] uppercase text-[var(--brand)]"><Sparkles size={14} /> {pick("YOUR 150-DAY ROUTE", "خطتك في ١٥٠ يومًا")}</div>
@@ -127,11 +127,11 @@ export function PlanView() {
       {!data.signedIn && <Link href="/login" className="btn btn-primary">{pick("Sign in", "تسجيل الدخول")}</Link>}
     </div>
 
-    <section className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#241c5e] via-[#3730a3] to-[#5b21b6] text-white p-6 md:p-9 shadow-[0_22px_60px_-38px_rgba(45,32,120,.9)]">
+    <section className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#241c5e] via-[#3730a3] to-[#5b21b6] text-white p-4 sm:p-6 md:p-9 shadow-[0_22px_60px_-38px_rgba(45,32,120,.9)]">
       <div aria-hidden className="absolute h-72 w-72 rounded-full bg-violet-400/20 blur-3xl -top-20 -end-12" />
       <div aria-hidden className="absolute h-52 w-52 rounded-full border border-white/10 -bottom-24 -start-10" />
-      <div className="relative grid md:grid-cols-[1.1fr_.9fr] gap-7 items-center">
-        <div>
+      <div className="relative grid md:grid-cols-[1.1fr_.9fr] gap-5 sm:gap-7 items-center min-w-0">
+        <div className="min-w-0">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-bold"><CalendarDays size={13} /> {pick("DAY", "اليوم")} {summary.currentDay} / {summary.totalDays}</div>
           <h2 className="text-3xl md:text-[2.6rem] font-black mt-5 leading-[1.1]">{pick("You're on the path.", "أنت على الطريق.")}</h2>
           <p className="text-sm text-violet-100/80 mt-3 max-w-md leading-relaxed">{pick(`Level ${today.level} · ${today.focusEn}`, `المستوى ${today.level} · ${today.focusAr}`)}</p>
@@ -145,7 +145,7 @@ export function PlanView() {
             <span className={`rounded-full px-3 py-1.5 font-bold ${summary.onTrack ? "bg-emerald-400/20 text-emerald-100" : "bg-amber-400/20 text-amber-100"}`}>{summary.onTrack ? pick("✓ On track", "✓ على المسار") : pick("Catch-up suggested", "يُنصح بالتعويض")}</span>
           </div>
         </div>
-        <div className="rounded-2xl bg-white/10 backdrop-blur border border-white/10 p-5">
+        <div className="rounded-2xl bg-white/10 backdrop-blur border border-white/10 p-4 sm:p-5 min-w-0">
           <div className="text-[11px] font-black uppercase tracking-[.15em] text-violet-100/70">{pick("TODAY'S TASKS", "مهام اليوم")}</div>
           <div className="space-y-2.5 mt-4">
             {today.tasks.map((task, i) => <Link key={i} href={task.href} className="group flex items-center gap-3 rounded-xl bg-white/[.07] hover:bg-white/[.14] border border-white/10 p-3 transition">
@@ -167,8 +167,8 @@ export function PlanView() {
       </div>)}
     </div>
 
-    <div className="grid lg:grid-cols-[1.15fr_.85fr] gap-4">
-      <section className="card p-6">
+    <div className="grid lg:grid-cols-[1.15fr_.85fr] gap-4 min-w-0">
+      <section className="card p-4 sm:p-6 min-w-0">
         <div className="flex items-center justify-between mb-1"><h2 className="font-black text-xl">{pick("Tune your pace", "اضبط سرعتك")}</h2>{saving && <LoaderCircle size={17} className="animate-spin muted" />}</div>
         <p className="text-sm muted leading-relaxed">{pick("The route stays 150 days; your daily minutes decide how much review and speaking you add around each lesson.", "المسار يبقى ١٥٠ يومًا؛ دقائقك اليومية تحدد كم المراجعة والمحادثة حول كل درس.")}</p>
         <div className="grid sm:grid-cols-3 gap-3 mt-5">
@@ -179,12 +179,12 @@ export function PlanView() {
           </button>)}
         </div>
         <div className="mt-5 pt-5 border-t border-[var(--border)] flex flex-wrap items-end gap-3">
-          <label className="text-xs font-bold muted flex-1 min-w-[190px]">{pick("Plan start date", "تاريخ بدء الخطة")}<input type="date" value={data.plan?.startDate ?? summary.startDate} onChange={(e) => void update({ startDate: e.target.value })} className="mt-1.5" /></label>
+          <label className="text-xs font-bold muted flex-1 min-w-0 w-full sm:w-auto sm:min-w-[190px]">{pick("Plan start date", "تاريخ بدء الخطة")}<input type="date" value={data.plan?.startDate ?? summary.startDate} onChange={(e) => void update({ startDate: e.target.value })} className="mt-1.5" /></label>
           <p className="text-[11px] muted max-w-xs leading-relaxed">{pick("Changing the date restarts the 150-day clock. Completed lessons stay completed.", "تغيير التاريخ يعيد ضبط عدّاد الـ150 يومًا. الدروس المكتملة تبقى مكتملة.")}</p>
         </div>
       </section>
 
-      <section className="card p-6">
+      <section className="card p-4 sm:p-6 min-w-0">
         <h2 className="font-black text-xl">{pick("Why 150 days works", "لماذا ١٥٠ يومًا تنجح")}</h2>
         <div className="space-y-4 mt-5">
           {[
@@ -197,7 +197,7 @@ export function PlanView() {
       </section>
     </div>
 
-    <section className="card p-6">
+    <section className="card p-4 sm:p-6 min-w-0">
       <h2 className="font-black text-xl">{pick("Full roadmap", "خارطة الطريق الكاملة")}</h2>
       <p className="text-sm muted mt-1">{pick("All 150 days, grouped by level. Tap a level to expand.", "كل الـ150 يومًا، مجمّعة حسب المستوى. اضغط على مستوى للتوسيع.")}</p>
       <div className="space-y-2 mt-5">
@@ -212,11 +212,11 @@ export function PlanView() {
               <span className="text-lg font-black w-9">{lv}</span>
               <span className="flex-1 min-w-0"><span className="block font-bold text-sm">{pick(days[0].focusEn, days[0].focusAr)}</span><span className="block text-[11px] muted mt-0.5">{pick(`Days ${first}–${last} · ${days.length} days`, `الأيام ${first}–${last} · ${days.length} يومًا`)}</span></span>
               <span className="text-xs font-bold muted hidden sm:block">{lp.done}/{lp.lessons}</span>
-              <div className="w-20 progress-track"><div className="progress-fill" style={{ width: `${lp.percent}%` }} /></div>
-              <ChevronDown size={17} className={`muted transition ${open ? "rotate-180" : ""}`} />
+              <div className="w-14 sm:w-20 shrink-0 progress-track"><div className="progress-fill" style={{ width: `${lp.percent}%` }} /></div>
+              <ChevronDown size={17} className={`muted shrink-0 transition ${open ? "rotate-180" : ""}`} />
             </button>
-            <div className="px-4 pb-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {visible.map((d) => <div key={d.day} className={`rounded-xl border p-3 ${d.day === summary.currentDay ? "border-[var(--brand)] bg-[var(--surface)]" : "border-[var(--border)] bg-[var(--surface)]/60"}`}>
+            <div className="px-3 sm:px-4 pb-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {visible.map((d) => <div key={d.day} className={`rounded-xl border p-3 min-w-0 ${d.day === summary.currentDay ? "border-[var(--brand)] bg-[var(--surface)]" : "border-[var(--border)] bg-[var(--surface)]/60"}`}>
                 <div className="flex items-center justify-between text-[11px] font-bold"><span>{pick("Day", "يوم")} {d.day}{d.isMilestone && " 🏁"}</span><span className="muted">{d.minutes}{pick("m", "د")}</span></div>
                 <div className="mt-2 space-y-1">{d.tasks.map((t, i) => <div key={i} className="flex items-center gap-1.5 text-[11px] muted"><span className={t.type === "lesson" ? "text-[var(--brand)]" : t.type === "conversation" ? "text-emerald-600" : t.type === "milestone" ? "text-amber-600" : ""}>{taskIcon(t.type)}</span><span className="truncate">{pick(t.titleEn, t.titleAr)}</span></div>)}</div>
               </div>)}

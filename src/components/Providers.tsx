@@ -114,7 +114,22 @@ export function Providers({ children, initialUser }: { children: ReactNode; init
     const timer = window.setTimeout(() => {
       void import("@/lib/offline-curriculum").then((m) => m.syncLessonsForOffline()).catch(() => undefined);
       if (navigator.onLine && user) {
-        const routesToWarm = ["/app", "/app/learn", "/app/speak", "/app/speak/offline", "/app/podcast", "/app/podcast/offline", "/app/lesson/offline", "/app/practice", "/app/vocabulary"];
+        const routesToWarm = [
+          "/app",
+          "/app/learn",
+          "/app/speak",
+          "/app/speak/offline",
+          "/app/podcast",
+          "/app/podcast/offline",
+          "/app/lesson/offline",
+          "/app/practice",
+          "/app/plan",
+          "/app/vocabulary",
+          "/app/argentina",
+          "/app/translate",
+          "/app/conversation",
+          "/app/settings",
+        ];
         void Promise.allSettled(routesToWarm.map((r) => fetch(r, { credentials: "same-origin" })));
       }
     }, 1500);

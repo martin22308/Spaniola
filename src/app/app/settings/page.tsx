@@ -10,6 +10,7 @@ import type { TtsEnginePreference } from "@/lib/orpheus";
 import {
   fetchTtsStatus,
   getPreferredTtsEngine,
+  precacheAudioClips,
   setPreferredTtsEngine,
   speakText,
   unlockSpeech,
@@ -85,11 +86,34 @@ export default function SettingsPage() {
     const res = await fetch("/api/lessons").then((r) => r.json());
     const selected = (res.lessons ?? []).filter((l: { cefr: string; published: boolean }) => l.published && (downloadLevel === "ALL" || l.cefr === downloadLevel));
     let n = 0;
+    const audioQueue: string[] = [];
     for (const l of selected) {
-      try { const detail = await fetch(`/api/lessons/${l.id}`).then((r) => r.json()); await cacheLesson(detail.lesson); n++; } catch { /* skip failed lesson */ }
+      try {
+        const detail = await fetch(`/api/lessons/${l.id}`).then((r) => r.json());
+        await cacheLesson(detail.lesson);
+        n++;
+        const content = detail.lesson?.content as {
+          dialogue?: { es?: string }[];
+          vocabulary?: { es?: string; exampleEs?: string }[];
+          phrases?: { es?: string }[];
+        } | undefined;
+        for (const d of content?.dialogue ?? []) if (d.es) audioQueue.push(d.es);
+        for (const v of content?.vocabulary ?? []) {
+          if (v.es) audioQueue.push(v.es);
+          if (v.exampleEs) audioQueue.push(v.exampleEs);
+        }
+        for (const p of content?.phrases ?? []) if (p.es) audioQueue.push(p.es);
+      } catch { /* skip failed lesson */ }
     }
+    const audioSaved = await precacheAudioClips(audioQueue.slice(0, 60), character ?? "girl").catch(() => 0);
     setDownloads((await offline.all<{ id: string; titleEn?: string; cachedAt: number }>("lessons")).map((r) => ({ id: r.id, title: r.titleEn, cachedAt: r.cachedAt })));
-    setBusy(false); toast(`${n} ${pick(`${downloadLevel === "ALL" ? "total" : downloadLevel} lessons available offline`, `درس متاح بدون اتصال`)}`);
+    setBusy(false);
+    toast(
+      pick(
+        `${n} lessons and ${audioSaved} audio clips saved offline`,
+        `تم تنزيل ${n} درساً و ${audioSaved} مقطعاً صوتياً للعمل بدون إنترنت`,
+      ),
+    );
   }
   async function logout() {
     await fetch("/api/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logout" }) });

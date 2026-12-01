@@ -35,6 +35,7 @@ let sharedAudio: HTMLAudioElement | null = null;
 let activeAudioUrl: string | null = null;
 let cachedBackendStatus: TtsBackendStatus | null = null;
 let statusPromise: Promise<TtsBackendStatus> | null = null;
+const knownAudioCacheKeys = new Set<string>();
 
 if (typeof window !== "undefined") {
   if ("speechSynthesis" in window) {
@@ -46,6 +47,17 @@ if (typeof window !== "undefined") {
     } catch {
       // Ignore synthesis warm-up failures
     }
+  }
+  if ("caches" in window) {
+    window.caches
+      .open(TTS_CACHE)
+      .then((cache) => cache.keys())
+      .then((reqs) => {
+        for (const r of reqs) {
+          knownAudioCacheKeys.add(new URL(r.url).pathname);
+        }
+      })
+      .catch(() => undefined);
   }
   void fetchTtsStatus();
 }
@@ -245,17 +257,20 @@ async function tryPlayNeuralTts(
   if (preferredEngine === "device" && !allowCloudFallback) return false;
 
   const key = neuralCacheKey(preferredEngine, gender, text);
+  const candidateKeys = [key, neuralCacheKey("auto", gender, text), neuralCacheKey("auto", "girl", text)];
 
-  // 1. Offline-first Cache Storage lookup for previously generated Orpheus / ElevenLabs clips
+  // 1. Offline-first Cache Storage lookup for previously generated / downloaded clips
   if ("caches" in window) {
     try {
       const cache = await window.caches.open(TTS_CACHE);
-      const cached = await cache.match(key);
-      if (cached) {
-        const blob = await cached.blob();
-        if (blob.size > 200) {
-          const ok = await playAudioBlob(blob, token, rate, onEnd, onError);
-          if (ok) return true;
+      for (const candidate of candidateKeys) {
+        const cached = await cache.match(candidate);
+        if (cached) {
+          const blob = await cached.blob();
+          if (blob.size > 200) {
+            const ok = await playAudioBlob(blob, token, rate, onEnd, onError);
+            if (ok) return true;
+          }
         }
       }
     } catch {
@@ -290,6 +305,7 @@ async function tryPlayNeuralTts(
       try {
         const cache = await window.caches.open(TTS_CACHE);
         await cache.put(key, new Response(blob, { headers: { "Content-Type": contentType } }));
+        knownAudioCacheKeys.add(key);
       } catch {
         // Ignore cache storage error
       }
@@ -298,6 +314,55 @@ async function tryPlayNeuralTts(
   } catch {
     return false;
   }
+}
+
+export async function precacheAudioClips(
+  texts: string[],
+  gender?: CharacterId,
+): Promise<number> {
+  if (typeof window === "undefined" || !("caches" in window) || !navigator.onLine) return 0;
+  const activeGender = gender ?? getSavedCharacter() ?? "girl";
+  const unique = Array.from(
+    new Set(
+      texts
+        .map((t) => t.replace(/\s+/g, " ").trim().slice(0, 180))
+        .filter((t) => t.length >= 2),
+    ),
+  );
+  if (!unique.length) return 0;
+
+  let saved = 0;
+  const cache = await window.caches.open(TTS_CACHE).catch(() => null);
+  if (!cache) return 0;
+
+  for (let i = 0; i < unique.length; i += 3) {
+    const batch = unique.slice(i, i + 3);
+    await Promise.allSettled(
+      batch.map(async (text) => {
+        const key = neuralCacheKey("auto", activeGender, text);
+        const existing = await cache.match(key);
+        if (existing) {
+          knownAudioCacheKeys.add(key);
+          saved++;
+          return;
+        }
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, gender: activeGender, preferredEngine: "auto", speed: 0.92 }),
+        });
+        if (!res.ok) return;
+        const ct = res.headers.get("content-type") || "audio/mpeg";
+        if (!ct.includes("audio") && !ct.includes("octet-stream")) return;
+        const buf = await res.arrayBuffer();
+        if (buf.byteLength < 200) return;
+        await cache.put(key, new Response(buf, { headers: { "Content-Type": ct } }));
+        knownAudioCacheKeys.add(key);
+        saved++;
+      }),
+    );
+  }
+  return saved;
 }
 
 export function unlockSpeech(): void {
@@ -599,6 +664,10 @@ export function speakText(
   const token = ++sequenceToken;
 
   const preferredEngine = getPreferredTtsEngine();
+  const hasCachedClip =
+    knownAudioCacheKeys.has(neuralCacheKey(preferredEngine, gender, text)) ||
+    knownAudioCacheKeys.has(neuralCacheKey("auto", gender, text)) ||
+    knownAudioCacheKeys.has(neuralCacheKey("auto", "girl", text));
   const hasDedicatedNeural =
     preferredEngine === "orpheus"
       ? Boolean(cachedBackendStatus?.providers.orpheus.configured)
@@ -606,7 +675,7 @@ export function speakText(
         ? Boolean(cachedBackendStatus?.providers.elevenlabs.configured)
         : Boolean(cachedBackendStatus?.configured);
 
-  if (targetLang.startsWith("es") && hasDedicatedNeural) {
+  if (targetLang.startsWith("es") && (hasCachedClip || hasDedicatedNeural)) {
     void tryPlayNeuralTts(text, gender, rate, token, options.onEnd, options.onError).then((playedNeural) => {
       if (!playedNeural && token === sequenceToken) {
         speakViaWebSpeech(
