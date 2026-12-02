@@ -131,6 +131,22 @@ export function Providers({ children, initialUser }: { children: ReactNode; init
           "/app/settings",
         ];
         void Promise.allSettled(routesToWarm.map((r) => fetch(r, { credentials: "same-origin" })));
+        void Promise.all([
+          import("@/lib/curriculum"),
+          import("@/lib/conversations"),
+          import("@/lib/podcast"),
+          import("@/lib/speech"),
+        ]).then(([cur, conv, pod, sp]) => {
+          const queue: string[] = [cur.dailyWord.es, cur.dailyWord.phraseEs];
+          for (const c of conv.conversations.slice(0, 8)) {
+            const t = c.turns.find((x) => x.role === "tutor");
+            if (t && t.role === "tutor" && t.es) queue.push(t.es);
+          }
+          for (const ep of pod.PODCAST_EPISODES) {
+            if (ep.notesDialogue[0]?.es) queue.push(ep.notesDialogue[0].es);
+          }
+          return sp.precacheAudioClips(queue.slice(0, 24), character ?? "girl");
+        }).catch(() => undefined);
       }
     }, 1500);
     return () => window.clearTimeout(timer);

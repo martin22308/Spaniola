@@ -124,6 +124,31 @@ function clearKeepAlive() {
   }
 }
 
+type CapacitorTtsPlugin = {
+  speak: (options: {
+    text: string;
+    lang?: string;
+    rate?: number;
+    pitch?: number;
+    volume?: number;
+    category?: string;
+  }) => Promise<void>;
+  stop?: () => Promise<void>;
+};
+
+function getCapacitorTts(): CapacitorTtsPlugin | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as {
+    Capacitor?: {
+      isNativePlatform?: () => boolean;
+      Plugins?: { TextToSpeech?: CapacitorTtsPlugin };
+    };
+  };
+  const plugin = w.Capacitor?.Plugins?.TextToSpeech;
+  if (!plugin || typeof plugin.speak !== "function") return null;
+  return plugin;
+}
+
 function getSharedAudio(): HTMLAudioElement | null {
   if (typeof window === "undefined") return null;
   if (!sharedAudio) {
@@ -401,18 +426,18 @@ function voiceQualityScore(
       else if (lang.startsWith("es-419") || lang.startsWith("es-mx")) score += 38;
       else if (lang.startsWith("es-es")) score += 28;
       else if (lang.startsWith("es")) score += 18;
-      else return -1;
+      else return -Infinity;
     } else {
       if (lang.startsWith("es-es")) score += 50;
       else if (lang.startsWith("es-ar")) score += 35;
       else if (lang.startsWith("es")) score += 20;
-      else return -1;
+      else return -Infinity;
     }
   } else {
     const base = target.split("-")[0].toLowerCase();
     if (lang === target.toLowerCase()) score += 50;
     else if (lang.startsWith(base)) score += 35;
-    else return -1;
+    else return -Infinity;
   }
 
   const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
@@ -451,7 +476,7 @@ export function pickVoiceForLang(
   const activeGender = gender ?? getSavedCharacter() ?? "girl";
 
   let best: SpeechSynthesisVoice | null = null;
-  let bestScore = -1;
+  let bestScore = -Infinity;
   for (const v of voices) {
     const s = voiceQualityScore(v, target, preferRioplatense, activeGender);
     if (s > bestScore) {
@@ -510,6 +535,10 @@ export function stopSpeaking(): void {
   sequenceToken++;
   clearKeepAlive();
   stopHtmlAudio();
+  const capTts = getCapacitorTts();
+  if (capTts?.stop) {
+    void capTts.stop().catch(() => undefined);
+  }
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     try {
       const synth = window.speechSynthesis;
@@ -693,6 +722,35 @@ export function speakText(
         );
       }
     });
+    return true;
+  }
+
+  const capTts = getCapacitorTts();
+  if (capTts) {
+    void capTts
+      .speak({
+        text,
+        lang: targetLang,
+        rate,
+        pitch: targetLang.startsWith("es") ? (gender === "boy" ? 0.92 : 1.08) : 1.0,
+        volume: 1.0,
+        category: "ambient",
+      })
+      .then(() => {
+        if (token === sequenceToken) options.onEnd?.();
+      })
+      .catch(() => {
+        if (token === sequenceToken && synthSupported) {
+          speakViaWebSpeech(
+            text,
+            token,
+            { lang: targetLang, rate, preferRioplatense, gender, onEnd: options.onEnd, onError: options.onError },
+            false,
+          );
+        } else if (token === sequenceToken) {
+          options.onError?.();
+        }
+      });
     return true;
   }
 
