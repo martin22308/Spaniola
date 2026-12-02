@@ -110,27 +110,33 @@ export function Providers({ children, initialUser }: { children: ReactNode; init
   }, [initialUser?.nativeLang]);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !window.location.pathname.startsWith("/app")) return;
+    if (typeof window === "undefined") return;
+    const isAppRoute = window.location.pathname.startsWith("/app");
+    if (!isAppRoute && !user) return;
     const timer = window.setTimeout(() => {
-      void import("@/lib/offline-curriculum").then((m) => m.syncLessonsForOffline()).catch(() => undefined);
+      if (isAppRoute) {
+        void import("@/lib/offline-curriculum").then((m) => m.syncLessonsForOffline()).catch(() => undefined);
+      }
       if (navigator.onLine && user) {
-        const routesToWarm = [
-          "/app",
-          "/app/learn",
-          "/app/speak",
-          "/app/speak/offline",
-          "/app/podcast",
-          "/app/podcast/offline",
-          "/app/lesson/offline",
-          "/app/practice",
-          "/app/plan",
-          "/app/vocabulary",
-          "/app/argentina",
-          "/app/translate",
-          "/app/conversation",
-          "/app/settings",
-        ];
-        void Promise.allSettled(routesToWarm.map((r) => fetch(r, { credentials: "same-origin" })));
+        if (isAppRoute) {
+          const routesToWarm = [
+            "/app",
+            "/app/learn",
+            "/app/speak",
+            "/app/speak/offline",
+            "/app/podcast",
+            "/app/podcast/offline",
+            "/app/lesson/offline",
+            "/app/practice",
+            "/app/plan",
+            "/app/vocabulary",
+            "/app/argentina",
+            "/app/translate",
+            "/app/conversation",
+            "/app/settings",
+          ];
+          void Promise.allSettled(routesToWarm.map((r) => fetch(r, { credentials: "same-origin" })));
+        }
         void Promise.all([
           import("@/lib/curriculum"),
           import("@/lib/conversations"),
@@ -138,18 +144,23 @@ export function Providers({ children, initialUser }: { children: ReactNode; init
           import("@/lib/speech"),
         ]).then(([cur, conv, pod, sp]) => {
           const queue: string[] = [cur.dailyWord.es, cur.dailyWord.phraseEs];
-          for (const c of conv.conversations.slice(0, 8)) {
+          for (const c of conv.conversations.slice(0, 15)) {
             const t = c.turns.find((x) => x.role === "tutor");
             if (t && t.role === "tutor" && t.es) queue.push(t.es);
           }
           for (const ep of pod.PODCAST_EPISODES) {
             if (ep.notesDialogue[0]?.es) queue.push(ep.notesDialogue[0].es);
           }
-          return sp.precacheAudioClips(queue.slice(0, 24), character ?? "girl");
+          for (const lesson of cur.allLessons.slice(0, 10)) {
+            for (const d of lesson.content.dialogue) queue.push(d.es);
+            for (const v of lesson.content.vocabulary) queue.push(v.es);
+          }
+          return sp.precacheAudioClips(queue.slice(0, 120), character ?? "girl");
         }).catch(() => undefined);
       }
-    }, 1500);
+    }, 1200);
     return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   useEffect(() => {
@@ -185,6 +196,19 @@ export function Providers({ children, initialUser }: { children: ReactNode; init
     setToasts((all) => [...all, { id, text, tone }]);
     setTimeout(() => setToasts((all) => all.filter((t) => t.id !== id)), 3800);
   }, []);
+
+  useEffect(() => {
+    const onMissingAudio = () => {
+      toast(
+        lang === "ar"
+          ? "هذا المقطع غير محمّل بعد — اتصل بالنت ثوانٍ ليُحفظ تلقائياً أو حمّل الإسبانية في إعدادات الصوت بالهاتف"
+          : "Audio clip not cached yet — connect briefly to cache it or install Spanish TTS in phone settings",
+        "error",
+      );
+    };
+    window.addEventListener("martinto:audio-offline-missing", onMissingAudio);
+    return () => window.removeEventListener("martinto:audio-offline-missing", onMissingAudio);
+  }, [lang, toast]);
 
   const syncNow = useCallback(async () => {
     if (!user) { toast(lang === "ar" ? "سجّل الدخول لمزامنة تغييراتك" : "Sign in to sync your changes", "error"); return; }

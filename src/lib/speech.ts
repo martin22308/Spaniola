@@ -375,8 +375,8 @@ export async function precacheAudioClips(
   const cache = await window.caches.open(TTS_CACHE).catch(() => null);
   if (!cache) return 0;
 
-  for (let i = 0; i < unique.length; i += 3) {
-    const batch = unique.slice(i, i + 3);
+  for (let i = 0; i < unique.length; i += 5) {
+    const batch = unique.slice(i, i + 5);
     await Promise.allSettled(
       batch.map(async (text) => {
         const key = neuralCacheKey("auto", activeGender, text);
@@ -586,6 +586,12 @@ function chunkSpeechText(text: string): string[] {
   return merged.length ? merged : [clean];
 }
 
+function notifyOfflineAudioUnavailable() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("martinto:audio-offline-missing"));
+  }
+}
+
 function speakViaWebSpeech(
   text: string,
   token: number,
@@ -643,6 +649,9 @@ function speakViaWebSpeech(
         if (options.onSynthesisUnavailable) {
           options.onSynthesisUnavailable();
           return;
+        }
+        if (typeof navigator !== "undefined" && !navigator.onLine) {
+          notifyOfflineAudioUnavailable();
         }
         options.onError?.();
         return;
