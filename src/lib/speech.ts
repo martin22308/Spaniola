@@ -141,12 +141,27 @@ function getCapacitorTts(): CapacitorTtsPlugin | null {
   const w = window as unknown as {
     Capacitor?: {
       isNativePlatform?: () => boolean;
+      isPluginAvailable?: (name: string) => boolean;
+      registerPlugin?: <T>(name: string) => T;
+      nativePromise?: <T>(pluginName: string, methodName: string, options?: Record<string, unknown>) => Promise<T>;
       Plugins?: { TextToSpeech?: CapacitorTtsPlugin };
     };
   };
-  const plugin = w.Capacitor?.Plugins?.TextToSpeech;
-  if (!plugin || typeof plugin.speak !== "function") return null;
-  return plugin;
+  const cap = w.Capacitor;
+  if (!cap) return null;
+  if (cap.Plugins?.TextToSpeech && typeof cap.Plugins.TextToSpeech.speak === "function") {
+    return cap.Plugins.TextToSpeech;
+  }
+  if (typeof cap.registerPlugin === "function" && (!cap.isPluginAvailable || cap.isPluginAvailable("TextToSpeech"))) {
+    return cap.registerPlugin<CapacitorTtsPlugin>("TextToSpeech");
+  }
+  if (typeof cap.nativePromise === "function" && (!cap.isPluginAvailable || cap.isPluginAvailable("TextToSpeech"))) {
+    return {
+      speak: (options) => cap.nativePromise!("TextToSpeech", "speak", options),
+      stop: () => cap.nativePromise!("TextToSpeech", "stop", {}),
+    };
+  }
+  return null;
 }
 
 function getSharedAudio(): HTMLAudioElement | null {
@@ -727,30 +742,42 @@ export function speakText(
 
   const capTts = getCapacitorTts();
   if (capTts) {
-    void capTts
-      .speak({
-        text,
-        lang: targetLang,
-        rate,
-        pitch: targetLang.startsWith("es") ? (gender === "boy" ? 0.92 : 1.08) : 1.0,
-        volume: 1.0,
-        category: "ambient",
-      })
-      .then(() => {
-        if (token === sequenceToken) options.onEnd?.();
-      })
-      .catch(() => {
-        if (token === sequenceToken && synthSupported) {
-          speakViaWebSpeech(
+    const pitch = targetLang.startsWith("es") ? (gender === "boy" ? 0.92 : 1.08) : 1.0;
+    const langsToTry = targetLang.startsWith("es") ? [targetLang, "es-ES", "es-US"] : [targetLang];
+    const tryNativeSpeak = async () => {
+      for (const l of langsToTry) {
+        if (token !== sequenceToken) return false;
+        try {
+          await capTts.speak({
             text,
-            token,
-            { lang: targetLang, rate, preferRioplatense, gender, onEnd: options.onEnd, onError: options.onError },
-            false,
-          );
-        } else if (token === sequenceToken) {
-          options.onError?.();
+            lang: l,
+            rate,
+            pitch,
+            volume: 1.0,
+            category: "ambient",
+          });
+          return true;
+        } catch {
+          // Try next Spanish locale fallback
         }
-      });
+      }
+      return false;
+    };
+    void tryNativeSpeak().then((ok) => {
+      if (token !== sequenceToken) return;
+      if (ok) {
+        options.onEnd?.();
+      } else if (synthSupported) {
+        speakViaWebSpeech(
+          text,
+          token,
+          { lang: targetLang, rate, preferRioplatense, gender, onEnd: options.onEnd, onError: options.onError },
+          false,
+        );
+      } else {
+        options.onError?.();
+      }
+    });
     return true;
   }
 
