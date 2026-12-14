@@ -11,6 +11,10 @@ type BeforeInstallPromptEvent = Event & {
 
 const RELEASE_APK_URL =
   "https://github.com/martin22308/Spaniola/releases/download/mobile-latest/MARTINTO-Android.apk";
+const EXPO_GO_IOS_URL =
+  "exp://u.expo.dev/be9bbc0a-2c68-4f6b-b823-6308f6051dd1";
+const EXPO_PREVIEW_WEB_URL =
+  "https://expo.dev/accounts/spaniolas-team/projects/spaniola/branches/preview";
 
 export function MobileAppDownload() {
   const { pick, toast } = useApp();
@@ -134,9 +138,19 @@ export function MobileAppDownload() {
                 <Download size={14} /> {pick("Download iOS (.ipa)", "تحميل حزمة الآيفون (.ipa)")}
               </a>
             ) : (
-              <button type="button" onClick={() => setShowBuildHelp((v) => !v)} className="btn btn-ghost btn-sm w-full">
-                ℹ️ {pick("How to export APK / IPA", "خطوات استخراج ملف APK و IPA")}
-              </button>
+              <>
+                <a href={EXPO_GO_IOS_URL} className="btn btn-primary btn-sm flex-1">
+                  📱 {pick("Open in Expo Go", "فتح في Expo Go")}
+                </a>
+                <a
+                  href={EXPO_PREVIEW_WEB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline btn-sm"
+                >
+                  {pick("Expo QR", "رابط Expo")}
+                </a>
+              </>
             )}
           </div>
         </div>

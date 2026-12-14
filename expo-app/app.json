@@ -1,8 +1,12 @@
 {
   "expo": {
     "name": "MARTINTO",
-    "slug": "martinto-spanish",
+    "slug": "spaniola",
+    "owner": "spaniolas-team",
     "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -21,6 +25,14 @@
         "backgroundColor": "#0f0d1b"
       },
       "package": "app.martinto.spanish"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "be9bbc0a-2c68-4f6b-b823-6308f6051dd1"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/be9bbc0a-2c68-4f6b-b823-6308f6051dd1"
     }
   }
 }
