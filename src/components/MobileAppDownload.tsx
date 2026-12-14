@@ -11,10 +11,6 @@ type BeforeInstallPromptEvent = Event & {
 
 const RELEASE_APK_URL =
   "https://github.com/martin22308/Spaniola/releases/download/mobile-latest/MARTINTO-Android.apk";
-const EXPO_GO_IOS_URL =
-  "exp://u.expo.dev/be9bbc0a-2c68-4f6b-b823-6308f6051dd1";
-const EXPO_PREVIEW_WEB_URL =
-  "https://expo.dev/accounts/spaniolas-team/projects/spaniola/branches/preview";
 
 export function MobileAppDownload() {
   const { pick, toast } = useApp();
@@ -133,25 +129,20 @@ export function MobileAppDownload() {
           </div>
 
           <div className="flex flex-wrap gap-2 pt-1">
-            {hasIpa ? (
-              <a href="/downloads/MARTINTO-iOS.ipa" download="MARTINTO-iOS.ipa" className="btn btn-outline btn-sm w-full">
-                <Download size={14} /> {pick("Download iOS (.ipa)", "تحميل حزمة الآيفون (.ipa)")}
-              </a>
-            ) : (
-              <>
-                <a href={EXPO_GO_IOS_URL} className="btn btn-primary btn-sm flex-1">
-                  📱 {pick("Open in Expo Go", "فتح في Expo Go")}
-                </a>
-                <a
-                  href={EXPO_PREVIEW_WEB_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-outline btn-sm"
-                >
-                  {pick("Expo QR", "رابط Expo")}
-                </a>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={() =>
+                toast(
+                  pick(
+                    "In Safari: tap Share (⬆️) → «Add to Home Screen» for full offline access!",
+                    "في متصفح Safari: اضغط مشاركة (⬆️) ← «إضافة إلى الشاشة الرئيسية» ليعمل أوفلاين بالكامل!",
+                  ),
+                )
+              }
+              className="btn btn-outline btn-sm w-full"
+            >
+              🧭 {pick("Install via Safari (Offline Ready)", "تثبيت عبر Safari (يعمل أوفلاين)")}
+            </button>
           </div>
         </div>
       </div>
