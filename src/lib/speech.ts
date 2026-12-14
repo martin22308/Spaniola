@@ -749,6 +749,12 @@ export function speakText(
     return true;
   }
 
+  const wExpo = window as unknown as { __expoSpeak?: (text: string, lang: string, rate: number) => void };
+  if (typeof wExpo.__expoSpeak === "function") {
+    wExpo.__expoSpeak(text, targetLang, rate);
+    return true;
+  }
+
   const capTts = getCapacitorTts();
   if (capTts) {
     const pitch = targetLang.startsWith("es") ? (gender === "boy" ? 0.92 : 1.08) : 1.0;

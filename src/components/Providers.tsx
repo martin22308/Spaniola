@@ -102,6 +102,17 @@ export function Providers({ children, initialUser }: { children: ReactNode; init
       setOnline(navigator.onLine);
     });
     registerServiceWorker();
+    const w = window as unknown as {
+      Capacitor?: {
+        isNativePlatform?: () => boolean;
+        nativePromise?: (plugin: string, method: string, opts?: Record<string, unknown>) => Promise<unknown>;
+        Plugins?: { StatusBar?: { setOverlaysWebView?: (opts: { overlay: boolean }) => Promise<void> } };
+      };
+    };
+    if (w.Capacitor?.isNativePlatform?.()) {
+      void w.Capacitor.Plugins?.StatusBar?.setOverlaysWebView?.({ overlay: false })?.catch(() => undefined);
+      void w.Capacitor.nativePromise?.("StatusBar", "setOverlaysWebView", { overlay: false })?.catch(() => undefined);
+    }
     const on = () => setOnline(true);
     const off = () => setOnline(false);
     window.addEventListener("online", on);
