@@ -123,13 +123,12 @@ export function Providers({ children, initialUser }: { children: ReactNode; init
   useEffect(() => {
     if (typeof window === "undefined") return;
     const isAppRoute = window.location.pathname.startsWith("/app");
-    if (!isAppRoute && !user) return;
     const timer = window.setTimeout(() => {
       if (isAppRoute) {
         void import("@/lib/offline-curriculum").then((m) => m.syncLessonsForOffline()).catch(() => undefined);
       }
-      if (navigator.onLine && user) {
-        if (isAppRoute) {
+      if (navigator.onLine) {
+        if (isAppRoute && user) {
           const routesToWarm = [
             "/app",
             "/app/learn",
@@ -162,14 +161,14 @@ export function Providers({ children, initialUser }: { children: ReactNode; init
           for (const ep of pod.PODCAST_EPISODES) {
             if (ep.notesDialogue[0]?.es) queue.push(ep.notesDialogue[0].es);
           }
-          for (const lesson of cur.allLessons.slice(0, 10)) {
+          for (const lesson of cur.allLessons.slice(0, 18)) {
             for (const d of lesson.content.dialogue) queue.push(d.es);
             for (const v of lesson.content.vocabulary) queue.push(v.es);
           }
-          return sp.precacheAudioClips(queue.slice(0, 120), character ?? "girl");
+          return sp.precacheAudioClips(queue.slice(0, 200), character ?? "girl");
         }).catch(() => undefined);
       }
-    }, 1200);
+    }, 800);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);

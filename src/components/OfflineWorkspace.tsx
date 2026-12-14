@@ -10,7 +10,7 @@ import { conversations } from "@/lib/conversations";
 import { allLessons, dailyWord } from "@/lib/curriculum";
 import { PODCAST_EPISODES } from "@/lib/podcast";
 import { offline } from "@/lib/offline";
-import { speakText, unlockSpeech } from "@/lib/speech";
+import { getCachedAudioCount, precacheAudioClips, speakText, unlockSpeech } from "@/lib/speech";
 import { BookOpen, CalendarRange, Compass, Headphones, Mic, RefreshCw, Sparkles, Volume2, WifiOff } from "lucide-react";
 
 type SavedWord = { id: number | string; spanish: string; arabic: string; english: string; exampleEs?: string };
@@ -25,6 +25,8 @@ export function OfflineWorkspace() {
   const [revealed, setRevealed] = useState(false);
   const [savedWords, setSavedWords] = useState<SavedWord[]>([]);
   const [downloadedCount, setDownloadedCount] = useState(0);
+  const [audioCount, setAudioCount] = useState(0);
+  const [cachingAudio, setCachingAudio] = useState(false);
 
   useEffect(() => {
     if (typeof window !== "undefined" && "caches" in window) {
@@ -37,7 +39,28 @@ export function OfflineWorkspace() {
     }
     offline.all<SavedWord>("vocabulary").then(setSavedWords).catch(() => undefined);
     offline.all("lessons").then((rows) => setDownloadedCount(rows.length)).catch(() => undefined);
+    getCachedAudioCount().then(setAudioCount).catch(() => undefined);
   }, []);
+
+  async function downloadOfflineAudioNow() {
+    setCachingAudio(true);
+    const queue: string[] = [dailyWord.es, dailyWord.phraseEs];
+    for (const c of conversations.slice(0, 15)) {
+      const t = c.turns.find((x) => x.role === "tutor");
+      if (t && t.role === "tutor" && t.es) queue.push(t.es);
+    }
+    for (const ep of PODCAST_EPISODES) {
+      if (ep.notesDialogue[0]?.es) queue.push(ep.notesDialogue[0].es);
+    }
+    for (const lesson of allLessons.slice(0, 18)) {
+      for (const d of lesson.content.dialogue) queue.push(d.es);
+      for (const v of lesson.content.vocabulary) queue.push(v.es);
+    }
+    await precacheAudioClips(queue.slice(0, 200), character ?? "girl");
+    const count = await getCachedAudioCount();
+    setAudioCount(count);
+    setCachingAudio(false);
+  }
 
   const practiceDeck = useMemo(() => {
     const items: { es: string; ar: string; en: string; ex?: string }[] = [];
@@ -79,11 +102,19 @@ export function OfflineWorkspace() {
               </p>
             </div>
           </div>
-          {(online || hasCachedApp) && (
-            <Link href="/app" className="btn btn-primary btn-sm shrink-0">
-              <RefreshCw size={14} /> {pick("Full dashboard", "اللوحة الكاملة")}
-            </Link>
-          )}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <span className="chip">🔊 {audioCount} {pick("offline audio", "صوت أوفلاين")}</span>
+            {online && (
+              <button type="button" onClick={() => void downloadOfflineAudioNow()} disabled={cachingAudio} className="btn btn-outline btn-sm">
+                {cachingAudio ? "…" : pick("Cache audio", "تحميل الأصوات")}
+              </button>
+            )}
+            {(online || hasCachedApp) && (
+              <Link href="/app" className="btn btn-primary btn-sm shrink-0">
+                <RefreshCw size={14} /> {pick("Full dashboard", "اللوحة الكاملة")}
+              </Link>
+            )}
+          </div>
         </div>
 
         {section === "/app" && (

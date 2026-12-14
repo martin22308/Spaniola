@@ -356,6 +356,17 @@ async function tryPlayNeuralTts(
   }
 }
 
+export async function getCachedAudioCount(): Promise<number> {
+  if (typeof window === "undefined" || !("caches" in window)) return 0;
+  try {
+    const cache = await window.caches.open(TTS_CACHE);
+    const keys = await cache.keys();
+    return keys.length;
+  } catch {
+    return 0;
+  }
+}
+
 export async function precacheAudioClips(
   texts: string[],
   gender?: CharacterId,
@@ -375,8 +386,8 @@ export async function precacheAudioClips(
   const cache = await window.caches.open(TTS_CACHE).catch(() => null);
   if (!cache) return 0;
 
-  for (let i = 0; i < unique.length; i += 5) {
-    const batch = unique.slice(i, i + 5);
+  for (let i = 0; i < unique.length; i += 6) {
+    const batch = unique.slice(i, i + 6);
     await Promise.allSettled(
       batch.map(async (text) => {
         const key = neuralCacheKey("auto", activeGender, text);
